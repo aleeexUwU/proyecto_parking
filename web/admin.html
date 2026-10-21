@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración · Parking Mèdol</title>
+<link rel="icon" href="img/medol_sistemes_simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<script src="config.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<nav class="nav" aria-label="Principal">
+  <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
+  <ul>
+    <li><a data-p="index" href="index.html">Inicio</a></li>
+    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
+    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
+    <li><a data-p="admin" href="admin.html">Admin</a></li>
+    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+  </ul>
+</nav>
+<main id="contenido" class="pagina">
+<div class="cabecera"><h1>Panel de administración</h1><span id="rol" class="ayuda"></span></div>
+<p id="m-admin" class="msg" hidden role="alert"></p>
+<div id="zona-admin" hidden>
+<section class="panel" aria-labelledby="h-ocu">
+  <h2 id="h-ocu">Ocupación ahora</h2>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Parking</th><th scope="col">Ocupadas</th><th scope="col">Libres</th><th scope="col">Total</th><th scope="col">Ocupación</th></tr></thead><tbody id="t-ocu"></tbody></table></div>
+</section>
+
+<section class="panel" aria-labelledby="h-bus">
+  <h2 id="h-bus">Buscar reservas</h2>
+  <form id="f-bus" class="rejilla">
+    <div class="campo"><label for="b-mat">Matrícula</label><input id="b-mat" autocapitalize="characters"></div>
+    <div class="campo"><label for="b-est">Estado</label><select id="b-est"><option value="">Todos</option>
+      <option>pendiente_pago</option><option>activa</option><option>en_curso</option><option>finalizada</option><option>cancelada</option><option>no_presentado</option></select></div>
+    <div class="campo"><label for="b-fecha">Día de entrada</label><input id="b-fecha" type="date"></div>
+    <div class="campo" style="align-self:end"><button class="btn" type="submit">Buscar</button></div>
+  </form>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Localizador</th><th scope="col">Matrícula</th><th scope="col">Parking</th><th scope="col">Origen</th><th scope="col">Entrada prevista</th><th scope="col">Entrada real</th><th scope="col">Salida real</th><th scope="col">Estado</th></tr></thead><tbody id="t-bus"></tbody></table></div>
+</section>
+
+<section class="panel" aria-labelledby="h-acc">
+  <h2 id="h-acc">Últimos accesos</h2>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Fecha</th><th scope="col">Parking</th><th scope="col">Matrícula leída</th><th scope="col">Tipo</th><th scope="col">Resultado</th><th scope="col">Motivo</th></tr></thead><tbody id="t-acc"></tbody></table></div>
+</section>
+
+<section class="panel" aria-labelledby="h-pk">
+  <h2 id="h-pk">Parkings</h2>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Nombre</th><th scope="col">Dirección</th><th scope="col">Ciudad</th><th scope="col">Activo</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-pk"></tbody></table></div>
+  <form id="f-pk" class="rejilla" style="margin-top:1rem">
+    <input type="hidden" id="pk-id">
+    <div class="campo"><label for="pk-nombre">Nombre *</label><input id="pk-nombre" required></div>
+    <div class="campo"><label for="pk-dir">Dirección *</label><input id="pk-dir" required></div>
+    <div class="campo"><label for="pk-ciudad">Ciudad *</label><input id="pk-ciudad" value="Tarragona" required></div>
+    <div class="campo"><label for="pk-lat">Latitud</label><input id="pk-lat" type="number" step="any"></div>
+    <div class="campo"><label for="pk-lon">Longitud</label><input id="pk-lon" type="number" step="any"></div>
+    <div class="campo" style="align-self:end"><button class="btn" type="submit" id="pk-btn">Añadir parking</button></div>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="h-pl">
+  <h2 id="h-pl">Plazas y tarifas</h2>
+  <div class="campo" style="max-width:360px"><label for="sel-pk">Parking</label><select id="sel-pk"></select></div>
+  <h3>Plazas</h3>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Código</th><th scope="col">Tipo</th><th scope="col">Reservable</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-pl"></tbody></table></div>
+  <form id="f-pl" class="rejilla" style="margin-top:1rem">
+    <div class="campo"><label for="pl-cod">Código *</label><input id="pl-cod" required placeholder="A-01"></div>
+    <div class="campo"><label for="pl-tipo">Tipo</label><select id="pl-tipo"><option>normal</option><option>PMR</option><option>electrica</option><option>moto</option></select></div>
+    <div class="campo" style="align-self:end"><label><input id="pl-res" type="checkbox" checked>Reservable</label></div>
+    <div class="campo" style="align-self:end"><button class="btn" type="submit">Añadir plaza</button></div>
+  </form>
+  <h3 style="margin-top:1.5rem">Tarifas</h3>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Concepto</th><th scope="col">Precio</th><th scope="col">Desde</th><th scope="col">Hasta</th></tr></thead><tbody id="t-tar"></tbody></table></div>
+  <form id="f-tar" class="rejilla" style="margin-top:1rem">
+    <div class="campo"><label for="tar-con">Concepto</label><select id="tar-con"><option value="minuto">minuto (€)</option><option value="gastos_gestion">gastos_gestion (fracción, 0.10 = 10 %)</option></select></div>
+    <div class="campo"><label for="tar-pre">Nuevo precio *</label><input id="tar-pre" type="number" step="0.0001" min="0" required></div>
+    <div class="campo" style="align-self:end"><button class="btn" type="submit">Aplicar desde ahora</button></div>
+  </form>
+  <p class="ayuda">La tarifa vigente se cierra (vigente_hasta = ahora) y se crea una nueva: el histórico se conserva.</p>
+</section>
+<p id="m-op" class="msg" hidden role="status" style="position:sticky;bottom:1rem;background:var(--losa)"></p>
+</div>
+
+</main>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

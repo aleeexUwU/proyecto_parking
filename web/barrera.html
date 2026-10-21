@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de barrera · Parking Mèdol</title>
+<link rel="icon" href="img/medol_sistemes_simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<script src="config.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<nav class="nav" aria-label="Principal">
+  <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
+  <ul>
+    <li><a data-p="index" href="index.html">Inicio</a></li>
+    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
+    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
+    <li><a data-p="admin" href="admin.html">Admin</a></li>
+    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+  </ul>
+</nav>
+<main id="contenido" class="pagina">
+<div class="cabecera"><h1>Simulador de barrera</h1><span class="ayuda">Hace lo mismo que la ESP32 de la fase 3</span></div>
+<div class="rejilla" style="align-items:start">
+  <form id="f-bar" class="panel" novalidate>
+    <h2>Lector de matrícula</h2>
+    <div class="campo"><label for="b-parking">Parking</label><select id="b-parking" required></select></div>
+    <div class="campo"><label for="b-mat">Matrícula leída</label><input id="b-mat" required autocapitalize="characters" autocomplete="off" placeholder="1234ABC"
+      style="font:700 1.6rem var(--fm);letter-spacing:.1em;text-transform:uppercase"></div>
+    <div class="campo"><label for="b-clave">Clave del dispositivo</label><input id="b-clave" autocomplete="off" aria-describedby="a-clave"><p id="a-clave" class="ayuda">Por defecto demo-esp32-&lt;id del parking&gt;. Solo para la demo.</p></div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button class="btn" type="submit" data-tipo="entrada">Entrada</button>
+      <button class="btn btn-sec" type="submit" data-tipo="salida">Salida</button>
+    </div>
+  </form>
+  <div class="panel">
+    <h2>Barrera</h2>
+    <svg id="svg-barrera" viewBox="0 0 320 180" role="img" aria-labelledby="t-barrera" style="width:100%;height:auto">
+      <title id="t-barrera">Barrera cerrada</title>
+      <rect x="0" y="160" width="320" height="20" fill="#1b1b19"/>
+      <rect x="20" y="166" width="280" height="6" fill="#f5b700"/>
+      <rect x="250" y="80" width="34" height="80" rx="3" fill="#d9d6cc"/>
+      <rect x="250" y="80" width="34" height="14" fill="#f5b700"/>
+      <circle id="semaforo" cx="267" cy="110" r="8" fill="#ff4a3d"/>
+      <g id="brazo" style="transform-origin:262px 96px;transition:transform .9s cubic-bezier(.3,1.4,.5,1)">
+        <rect x="20" y="91" width="248" height="10" rx="5" fill="#fff"/>
+        <path d="M30 91h20v10H30zM70 91h20v10H70zM110 91h20v10h-20zM150 91h20v10h-20zM190 91h20v10h-20zM230 91h20v10h-20z" fill="#d32f2f"/>
+      </g>
+    </svg>
+    <div id="display" class="led led-completo" role="status" aria-live="polite" style="font-size:1.25rem;line-height:1.4;min-height:5.5em;margin-top:1rem;white-space:pre-line">ESPERANDO VEHÍCULO</div>
+  </div>
+</div>
+
+</main>
+<script type="module" src="js/barrera.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta · Parking Mèdol</title>
+<link rel="icon" href="img/medol_sistemes_simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<script src="config.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<nav class="nav" aria-label="Principal">
+  <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
+  <ul>
+    <li><a data-p="index" href="index.html">Inicio</a></li>
+    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
+    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
+    <li><a data-p="admin" href="admin.html">Admin</a></li>
+    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+  </ul>
+</nav>
+<main id="contenido" class="pagina">
+<div class="cabecera no-imprimir"><h1>Mi cuenta</h1><span id="saludo" class="ayuda"></span></div>
+
+<section class="panel no-imprimir" aria-labelledby="h-veh">
+  <h2 id="h-veh">Mis vehículos</h2>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Matrícula</th><th scope="col">Vehículo</th><th scope="col">Color</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-veh"></tbody></table></div>
+  <form id="f-veh" class="rejilla" style="margin-top:1rem" novalidate>
+    <div class="campo"><label for="v-mat">Matrícula *</label><input id="v-mat" required autocapitalize="characters" placeholder="1234 ABC"></div>
+    <div class="campo"><label for="v-marca">Marca</label><input id="v-marca"></div>
+    <div class="campo"><label for="v-modelo">Modelo</label><input id="v-modelo"></div>
+    <div class="campo"><label for="v-color">Color</label><input id="v-color"></div>
+    <div class="campo" style="align-self:end"><button class="btn" type="submit">Añadir vehículo</button></div>
+  </form>
+  <p id="m-veh" class="msg" hidden role="status"></p>
+</section>
+
+<section id="reservar" class="panel no-imprimir" aria-labelledby="h-res">
+  <h2 id="h-res">Reservar plaza</h2>
+  <form id="f-res" novalidate>
+    <div class="rejilla">
+      <div class="campo"><label for="r-parking">Parking</label><select id="r-parking" required></select></div>
+      <div class="campo"><label for="r-veh">Vehículo</label><select id="r-veh" required></select></div>
+      <div class="campo"><label for="r-ent">Entrada</label><input id="r-ent" type="datetime-local" required></div>
+      <div class="campo"><label for="r-sal">Salida</label><input id="r-sal" type="datetime-local" required></div>
+    </div>
+    <div class="fila-res" style="display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;margin:.5rem 0 1rem" aria-live="polite">
+      <span>Plazas libres en ese horario: <span id="r-libres" class="led led-libre">---</span></span>
+      <span>Total: <strong id="r-total" style="font:700 1.8rem var(--fx)">—</strong> <span id="r-det" class="ayuda"></span></span>
+    </div>
+    <div class="campo"><label><input id="r-acepta" type="checkbox" required>Acepto las condiciones de uso: la reserva se paga ahora, se puede cancelar sin coste antes de la hora de entrada y el exceso de tiempo se cobra al salir.</label></div>
+    <button class="btn" type="submit">Confirmar y pagar</button>
+  </form>
+  <p id="m-res" class="msg" hidden role="status"></p>
+</section>
+
+<section class="panel no-imprimir" aria-labelledby="h-mis">
+  <h2 id="h-mis">Mis reservas</h2>
+  <div class="tabla-wrap"><table><thead><tr><th scope="col">Localizador</th><th scope="col">Parking</th><th scope="col">Matrícula</th><th scope="col">Entrada</th><th scope="col">Salida</th><th scope="col">Importe</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-res"></tbody></table></div>
+  <p id="m-mis" class="msg" hidden role="status"></p>
+</section>
+
+<section id="justificante" class="solo-imprimir" aria-hidden="true"></section>
+
+</main>
+<script type="module" src="js/cuenta.js"></script>
+</body>
+</html>

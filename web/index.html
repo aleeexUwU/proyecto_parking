@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking Mèdol · Tarragona</title>
+<meta name="description" content="Reserva tu plaza en los parkings de Mèdol Sistemes en Tarragona. Entrada con lectura de matrícula, sin tiques.">
+<link rel="icon" href="img/medol_sistemes_simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+<script src="config.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<nav class="nav" aria-label="Principal">
+  <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
+  <ul>
+    <li><a data-p="index" href="index.html">Inicio</a></li>
+    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
+    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
+    <li><a data-p="admin" href="admin.html">Admin</a></li>
+    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+  </ul>
+</nav>
+
+<!-- Escena: la entrada del parking. Decorativa; el contenido real empieza en #contenido -->
+<section class="entrada" aria-label="Entrada al parking">
+  <div class="escena">
+    <div class="fachada">
+      <div class="rotulo" aria-hidden="true">
+        <span class="rotulo-p">P</span>
+        <span class="rotulo-txt">PARKING</span>
+        <span class="rotulo-sub">Mèdol · Tarragona</span>
+      </div>
+      <div class="foco foco-1" aria-hidden="true"></div>
+      <div class="foco foco-2" aria-hidden="true"></div>
+      <div class="hueco" aria-hidden="true">
+        <div class="interior">
+          <div class="int-luz"></div>
+          <div class="int-suelo"></div>
+          <div class="int-col c1">A1</div><div class="int-col c2">A2</div>
+        </div>
+        <div class="puerta">
+          <div class="lama"></div><div class="lama"></div><div class="lama"></div><div class="lama"></div>
+          <div class="lama"></div><div class="lama"></div><div class="lama"></div><div class="lama"></div>
+          <div class="lama"></div><div class="lama"></div>
+        </div>
+      </div>
+      <div class="galibo" aria-hidden="true">Altura máx. 2,10 m</div>
+      <div class="barrera-landing" aria-hidden="true"><div class="poste"></div><div class="brazo"></div></div>
+    </div>
+    <div class="acera" aria-hidden="true"></div>
+  </div>
+  <p class="pista" aria-hidden="true">Desliza para entrar</p>
+</section>
+
+<main id="contenido" class="interior-web">
+  <section class="hero zona">
+    <span class="columna" aria-hidden="true">P-1 · A</span>
+    <h1>Tu plaza te espera en el centro de Tarragona</h1>
+    <p class="lead">Reserva en un minuto, llega y la cámara lee tu matrícula: la barrera se abre sola. Sin tiques ni colas en el cajero.</p>
+    <div class="ctas">
+      <a class="btn" href="cuenta.html#reservar">Reservar plaza</a>
+      <a class="btn btn-sec" href="#parkings">Ver plazas libres</a>
+    </div>
+    <svg class="flecha-suelo" viewBox="0 0 60 120" aria-hidden="true"><path d="M30 118V40M8 50 30 6l22 44" fill="none" stroke="currentColor" stroke-width="10"/></svg>
+  </section>
+
+  <section id="parkings" class="zona">
+    <span class="columna" aria-hidden="true">P-1 · B</span>
+    <h2>Plazas libres ahora</h2>
+    <p>Datos en directo de nuestros parkings. El panel se actualiza cada minuto.</p>
+    <div id="lista-parkings" class="paneles" aria-live="polite">
+      <p class="ayuda">Cargando parkings…</p>
+    </div>
+  </section>
+
+  <section id="calculadora" class="zona">
+    <span class="columna" aria-hidden="true">P-1 · C</span>
+    <h2>Calcula cuánto te cuesta</h2>
+    <form id="form-calc" class="calc panel">
+      <div class="campo"><label for="c-parking">Parking</label><select id="c-parking" required></select></div>
+      <div class="campo"><label for="c-entrada">Entrada</label><input id="c-entrada" type="datetime-local" required></div>
+      <div class="campo"><label for="c-salida">Salida</label><input id="c-salida" type="datetime-local" required></div>
+      <output id="c-resultado" class="ticket" for="c-parking c-entrada c-salida" aria-live="polite">
+        <span class="ticket-total">—</span>
+        <span class="ticket-det">Elige parking y horas</span>
+      </output>
+    </form>
+  </section>
+
+  <section id="como" class="zona">
+    <span class="columna" aria-hidden="true">P-1 · D</span>
+    <h2>Cómo funciona</h2>
+    <ol class="pasos">
+      <li><h3>Reserva</h3><p>Crea tu cuenta, añade tu vehículo y elige parking y horario. Pagas al reservar.</p></li>
+      <li><h3>Llega</h3><p>Puedes entrar desde 30 minutos antes de la hora reservada.</p></li>
+      <li><h3>Lectura de matrícula</h3><p>La cámara de la entrada lee la matrícula y la comprueba con tu reserva.</p></li>
+      <li><h3>Barrera arriba</h3><p>Si todo cuadra, la barrera se abre. Al salir, solo pagas si te pasas de hora.</p></li>
+    </ol>
+  </section>
+
+  <section id="tarifas" class="zona">
+    <span class="columna" aria-hidden="true">P-1 · E</span>
+    <h2>Tarifas</h2>
+    <p>Pagas por minuto real, redondeado hacia arriba, más los gastos de gestión. Sin bonos ni letra pequeña.</p>
+    <div class="tabla-wrap panel"><table id="tabla-tarifas">
+      <thead><tr><th scope="col">Parking</th><th scope="col">Por minuto</th><th scope="col">Gestión</th><th scope="col">1 hora</th><th scope="col">4 horas</th><th scope="col">24 horas</th></tr></thead>
+      <tbody><tr><td colspan="6">Cargando…</td></tr></tbody>
+    </table></div>
+    <p class="ayuda">Ejemplo: 120 minutos a 0,04 €/min con un 10 % de gestión = 5,28 €. Sin reserva pagas la estancia completa al salir.</p>
+  </section>
+</main>
+
+<footer class="pie">
+  <span>Parking Mèdol · Mèdol Sistemes · Tarragona</span>
+  <span><a href="auth.html">Crear cuenta</a> · <a href="cuenta.html">Mis reservas</a></span>
+  <span>Proyecto ASIX2 · Curso 2026-27</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module" src="js/index.js"></script>
+</body>
+</html>

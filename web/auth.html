@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso · Parking Mèdol</title>
+<link rel="icon" href="img/medol_sistemes_simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<script src="config.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<nav class="nav" aria-label="Principal">
+  <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
+  <ul>
+    <li><a data-p="index" href="index.html">Inicio</a></li>
+    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
+    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
+    <li><a data-p="admin" href="admin.html">Admin</a></li>
+    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+  </ul>
+</nav>
+<main id="contenido" class="pagina">
+<div class="cabecera"><h1>Acceso clientes</h1></div>
+<p>Para reservar necesitas una cuenta. Si ya la tienes, entra con tu email.</p>
+<div class="rejilla">
+  <form id="f-login" class="panel" novalidate>
+    <h2>Entrar</h2>
+    <div class="campo"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" required></div>
+    <div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Entrar</button>
+    <p id="m-login" class="msg" hidden role="status"></p>
+  </form>
+  <form id="f-reg" class="panel" novalidate>
+    <h2>Crear cuenta</h2>
+    <div class="campo"><label for="r-nombre">Nombre *</label><input id="r-nombre" autocomplete="given-name" required></div>
+    <div class="campo"><label for="r-apellidos">Apellidos *</label><input id="r-apellidos" autocomplete="family-name" required></div>
+    <div class="campo"><label for="r-dni">DNI / NIE *</label><input id="r-dni" required pattern="[0-9XYZxyz][0-9]{7}[A-Za-z]" aria-describedby="a-dni"><p id="a-dni" class="ayuda">8 cifras y letra, p. ej. 12345678Z.</p></div>
+    <div class="campo"><label for="r-tel">Teléfono *</label><input id="r-tel" type="tel" autocomplete="tel" required pattern="[+0-9 ]{9,15}"></div>
+    <div class="campo"><label for="r-email">Email *</label><input id="r-email" type="email" autocomplete="email" required></div>
+    <div class="campo"><label for="r-pass">Contraseña *</label><input id="r-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="a-pass"><p id="a-pass" class="ayuda">Mínimo 8 caracteres.</p></div>
+    <button class="btn" type="submit">Crear cuenta</button>
+    <p id="m-reg" class="msg" hidden role="status"></p>
+  </form>
+</div>
+
+</main>
+<script type="module" src="js/auth.js"></script>
+</body>
+</html>
