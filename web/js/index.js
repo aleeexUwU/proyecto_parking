@@ -8,6 +8,7 @@ let escena3d = null;
 if (!reducido && window.gsap && hayWebGL) {
   try { escena3d = await (await import('./escena3d.js')).crearEscena($('.lienzo3d')); } catch (e) { console.warn('Escena 3D no disponible, uso la versión CSS', e); }
 }
+if (!escena3d) document.documentElement.classList.remove('pre-3d');  // sin 3D: vuelve la escena CSS
 if (reducido || !window.gsap || !window.ScrollTrigger) {
   entrada.classList.add('abierta');
 } else if (escena3d) {
