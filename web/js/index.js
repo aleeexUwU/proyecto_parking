@@ -1,10 +1,24 @@
-import { sb, $, eur, esc, isoLocal } from './supabase.js';
+import { sb, $, eur, esc, isoLocal, icono, errorHumano } from './supabase.js';
 
 // ---------- Puerta seccional con ScrollTrigger ----------
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const entrada = $('.entrada');
+const hayWebGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+let escena3d = null;
+if (!reducido && window.gsap && hayWebGL) {
+  try { escena3d = await (await import('./escena3d.js')).crearEscena($('.lienzo3d')); } catch (e) { console.warn('Escena 3D no disponible, uso la versión CSS', e); }
+}
 if (reducido || !window.gsap || !window.ScrollTrigger) {
   entrada.classList.add('abierta');
+} else if (escena3d) {
+  gsap.registerPlugin(ScrollTrigger);
+  entrada.classList.add('con-3d');
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: entrada, start: 'top top', end: '+=260%', scrub: 0.8, pin: true, anticipatePin: 1,
+      onUpdate: st => { escena3d.progreso = st.progress; } }
+  });
+  tl.to('.pista', { autoAlpha: 0, duration: .08 }, 0).to('.fundido', { opacity: 1, duration: .12 }, .88).set({}, {}, 1);
 } else {
   gsap.registerPlugin(ScrollTrigger);
   const tl = gsap.timeline({
@@ -25,6 +39,15 @@ if (reducido || !window.gsap || !window.ScrollTrigger) {
 // ---------- Datos ----------
 const precio = (min, p) => Math.round(Math.ceil(min) * p.precio_minuto * (1 + Number(p.gastos_gestion)) * 100) / 100;
 
+let parkingsData = [], mapaFijado = false;
+function verMapa(id) {
+  const p = parkingsData.find(x => x.id_parking == id); if (!p?.latitud) return;
+  const d = .004, lat = +p.latitud, lon = +p.longitud;
+  $('#mapa').src = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - d * 1.5}%2C${lat - d}%2C${lon + d * 1.5}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lon}`;
+  $('#mapa-pie').textContent = `${p.nombre} · ${p.direccion} · © colaboradores de OpenStreetMap`;
+}
+$('#lista-parkings').addEventListener('click', e => { const b = e.target.closest('[data-mapa]'); if (b) { mapaFijado = true; verMapa(b.dataset.mapa); } });
+
 async function cargarParkings() {
   const lista = $('#lista-parkings'), tbody = $('#tabla-tarifas tbody'), sel = $('#c-parking');
   if (!sb) {
@@ -33,7 +56,9 @@ async function cargarParkings() {
     return;
   }
   const { data, error } = await sb.from('v_parkings').select('*').order('id_parking');
-  if (error) { lista.innerHTML = `<p class="msg msg-error">No se pudieron cargar los parkings: ${esc(error.message)}</p>`; return; }
+  lista.removeAttribute('aria-busy');
+  if (error) { lista.innerHTML = `<div class="vacio">${icono('error')}<strong>No se pudieron cargar los parkings</strong>${esc(errorHumano(error))} <button class="btn btn-sec" type="button" id="reintentar">Reintentar</button></div>`; $('#reintentar').onclick = cargarParkings; return; }
+  parkingsData = data;
   lista.innerHTML = data.map(p => {
     const libres = p.plazas_libres_ahora ?? 0, completo = libres <= 0;
     return `<article class="pk">
@@ -41,10 +66,12 @@ async function cargarParkings() {
       <p class="dir">${esc(p.direccion)}, ${esc(p.ciudad)}</p>
       <div class="fila"><span class="estado-led">${completo ? 'Completo' : 'Plazas libres'}</span>
         <span class="led ${completo ? 'led-completo' : 'led-libre'}" aria-label="${libres} plazas libres de ${p.plazas_total}">${String(libres).padStart(3, '0')}</span></div>
-      <div class="fila"><span>${eur(p.precio_minuto)}/min</span><span class="ayuda">${p.plazas_total} plazas</span></div>
-      <a class="btn btn-sec" href="cuenta.html?parking=${p.id_parking}#reservar">Reservar aquí</a>
+      <div class="fila"><span>${icono('reloj')} ${eur(p.precio_minuto)}/min</span><span class="ayuda">${p.plazas_total} plazas</span></div>
+      <div class="fila"><a class="btn" href="cuenta.html?parking=${p.id_parking}#reservar">Reservar aquí</a>
+        <button class="btn btn-sec" type="button" data-mapa="${p.id_parking}">${icono('mapa')}Ver en el mapa</button></div>
     </article>`;
-  }).join('') || '<p>No hay parkings activos.</p>';
+  }).join('') || `<div class="vacio">${icono('mapa')}<strong>No hay parkings abiertos ahora mismo</strong>Vuelve a consultarlo en unos minutos.</div>`;
+  if (!mapaFijado && data[0]) verMapa(data[0].id_parking);
   tbody.innerHTML = data.map(p => `<tr><th scope="row">${esc(p.nombre)}</th><td>${eur(p.precio_minuto)}</td><td>${Math.round(p.gastos_gestion * 100)} %</td>
     <td>${eur(precio(60, p))}</td><td>${eur(precio(240, p))}</td><td>${eur(precio(1440, p))}</td></tr>`).join('');
   if (!sel.options.length) sel.innerHTML = data.map(p => `<option value="${p.id_parking}">${esc(p.nombre)}</option>`).join('');

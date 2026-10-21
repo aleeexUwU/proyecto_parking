@@ -23,37 +23,76 @@
   </ul>
 </nav>
 <main id="contenido" class="pagina">
-<div class="cabecera"><h1>Simulador de barrera</h1><span class="ayuda">Hace lo mismo que la ESP32 de la fase 3</span></div>
-<div class="rejilla" style="align-items:start">
+<div class="cabecera"><h1>Simulador de barrera</h1><span class="ayuda">Hace lo mismo que la ESP32 de la fase 3: lee la matrícula y pide permiso a la base de datos</span></div>
+<div class="bar-layout">
   <form id="f-bar" class="panel" novalidate>
     <h2>Lector de matrícula</h2>
     <div class="campo"><label for="b-parking">Parking</label><select id="b-parking" required></select></div>
-    <div class="campo"><label for="b-mat">Matrícula leída</label><input id="b-mat" required autocapitalize="characters" autocomplete="off" placeholder="1234ABC"
-      style="font:700 1.6rem var(--fm);letter-spacing:.1em;text-transform:uppercase"></div>
-    <div class="campo"><label for="b-clave">Clave del dispositivo</label><input id="b-clave" autocomplete="off" aria-describedby="a-clave"><p id="a-clave" class="ayuda">Por defecto demo-esp32-&lt;id del parking&gt;. Solo para la demo.</p></div>
-    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-      <button class="btn" type="submit" data-tipo="entrada">Entrada</button>
-      <button class="btn btn-sec" type="submit" data-tipo="salida">Salida</button>
+    <div class="campo"><label for="b-mat">Matrícula leída</label><input id="b-mat" required autocapitalize="characters" autocomplete="off" placeholder="1234ABC" maxlength="10" class="input-mat"></div>
+    <details class="campo"><summary>Clave del dispositivo</summary>
+      <label for="b-clave" class="sr-only">Clave del dispositivo</label><input id="b-clave" autocomplete="off" aria-describedby="a-clave"><p id="a-clave" class="ayuda">Por defecto demo-esp32-&lt;id del parking&gt;. Solo para la demo.</p></details>
+    <div class="bar-botones">
+      <button class="btn" type="submit" data-tipo="entrada">Simular entrada</button>
+      <button class="btn btn-sec" type="submit" data-tipo="salida">Simular salida</button>
     </div>
   </form>
-  <div class="panel">
-    <h2>Barrera</h2>
-    <svg id="svg-barrera" viewBox="0 0 320 180" role="img" aria-labelledby="t-barrera" style="width:100%;height:auto">
-      <title id="t-barrera">Barrera cerrada</title>
-      <rect x="0" y="160" width="320" height="20" fill="#1b1b19"/>
-      <rect x="20" y="166" width="280" height="6" fill="#f5b700"/>
-      <rect x="250" y="80" width="34" height="80" rx="3" fill="#d9d6cc"/>
-      <rect x="250" y="80" width="34" height="14" fill="#f5b700"/>
-      <circle id="semaforo" cx="267" cy="110" r="8" fill="#ff4a3d"/>
-      <g id="brazo" style="transform-origin:262px 96px;transition:transform .9s cubic-bezier(.3,1.4,.5,1)">
-        <rect x="20" y="91" width="248" height="10" rx="5" fill="#fff"/>
-        <path d="M30 91h20v10H30zM70 91h20v10H70zM110 91h20v10h-20zM150 91h20v10h-20zM190 91h20v10h-20zM230 91h20v10h-20z" fill="#d32f2f"/>
+
+  <div class="panel carril">
+    <svg id="svg-barrera" viewBox="0 0 600 300" role="img" aria-labelledby="t-barrera">
+      <title id="t-barrera">Barrera cerrada, semáforo en rojo</title>
+      <defs>
+        <linearGradient id="g-pared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4843"/><stop offset="1" stop-color="#34322e"/></linearGradient>
+        <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9b5ab"/><stop offset=".5" stop-color="#ece8de"/><stop offset="1" stop-color="#9d998f"/></linearGradient>
+        <pattern id="p-franjas" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="20" fill="#f5b700"/><rect x="10" width="10" height="20" fill="#111"/></pattern>
+      </defs>
+      <rect width="600" height="300" fill="url(#g-pared)"/>
+      <path d="M0 60h600M0 120h600M0 180h600" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+      <rect x="0" y="40" width="600" height="14" fill="url(#p-franjas)"/>
+      <rect y="250" width="600" height="50" fill="#1e1e1c"/>
+      <rect x="430" y="262" width="10" height="38" fill="#e8e4d6"/>
+      <rect x="54" y="80" width="10" height="170" fill="url(#g-metal)"/>
+      <rect x="40" y="70" width="70" height="30" rx="4" fill="#2b2b2b"/><rect x="104" y="76" width="14" height="18" rx="2" fill="#111"/>
+      <circle cx="111" cy="85" r="5" fill="#1d2a3a"/><circle id="ir" cx="111" cy="85" r="2.5" fill="#ff3b3b" opacity=".4"/>
+      <text x="48" y="90" fill="#aaa" font-size="10" font-family="monospace">LPR</text>
+      <path id="haz" d="M118 85 L380 225 L330 245 Z" fill="#ff5a5a" opacity="0"/>
+      <g id="coche" class="fuera">
+        <path d="M60 238 q4-36 40-40 l40-28 q12-6 30-6 h70 q20 0 34 10 l38 26 q34 4 38 38 v12 h-290z" fill="#2f5d9a"/>
+        <path d="M150 176 q8-6 22-6 h46 v28 h-86z M224 170 h22 q14 0 24 8 l20 20 h-66z" fill="#9fc2e0" opacity=".8"/>
+        <circle cx="110" cy="250" r="18" fill="#111"/><circle cx="110" cy="250" r="8" fill="#888"/>
+        <circle cx="270" cy="250" r="18" fill="#111"/><circle cx="270" cy="250" r="8" fill="#888"/>
+        <rect x="320" y="214" width="12" height="10" rx="2" fill="#ffe9a8"/>
+        <rect x="56" y="214" width="10" height="10" rx="2" fill="#b31d1d"/>
+      </g>
+      <rect x="548" y="70" width="8" height="180" fill="url(#g-metal)"/>
+      <rect x="532" y="70" width="40" height="76" rx="6" fill="#151515"/>
+      <circle id="luz-roja" cx="552" cy="90" r="12" fill="#ff3b30"/>
+      <circle id="luz-verde" cx="552" cy="126" r="12" fill="#1f3a26"/>
+      <rect x="450" y="168" width="44" height="82" rx="4" fill="url(#g-metal)"/>
+      <rect x="450" y="168" width="44" height="10" fill="#f5b700"/>
+      <rect x="462" y="200" width="20" height="12" rx="2" fill="#111"/><rect id="led-bar" x="465" y="203" width="14" height="6" fill="#ff3b30"/>
+      <g id="tramo1" class="tramo" style="transform-origin:472px 182px">
+        <rect x="352" y="177" width="124" height="10" rx="3" fill="#fff"/>
+        <path d="M362 177h14v10h-14zM392 177h14v10h-14zM422 177h14v10h-14z" fill="#d32f2f"/>
+        <g id="tramo2" class="tramo" style="transform-origin:356px 182px">
+          <rect x="196" y="177" width="160" height="10" rx="3" fill="#fff"/>
+          <path d="M206 177h14v10h-14zM236 177h14v10h-14zM266 177h14v10h-14zM296 177h14v10h-14zM326 177h14v10h-14z" fill="#d32f2f"/>
+        </g>
+        <circle cx="356" cy="182" r="6" fill="#555"/>
       </g>
     </svg>
-    <div id="display" class="led led-completo" role="status" aria-live="polite" style="font-size:1.25rem;line-height:1.4;min-height:5.5em;margin-top:1rem;white-space:pre-line">ESPERANDO VEHÍCULO</div>
+    <div class="bar-paneles">
+      <div class="captura">
+        <span class="etq">Captura de la cámara</span>
+        <div class="placa"><span class="placa-ue" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#ffcc00"><circle cx="10" cy="3" r="1"/><circle cx="13.5" cy="4" r="1"/><circle cx="16" cy="6.5" r="1"/><circle cx="17" cy="10" r="1"/><circle cx="16" cy="13.5" r="1"/><circle cx="13.5" cy="16" r="1"/><circle cx="10" cy="17" r="1"/><circle cx="6.5" cy="16" r="1"/><circle cx="4" cy="13.5" r="1"/><circle cx="3" cy="10" r="1"/><circle cx="4" cy="6.5" r="1"/><circle cx="6.5" cy="4" r="1"/></g></svg>E</span><span id="placa-txt">- - - -</span></div>
+        <span id="confianza" class="etq">Esperando vehículo</span>
+      </div>
+      <div class="cajero">
+        <span class="etq">Display del cajero</span>
+        <div id="display" class="led led-completo" role="status" aria-live="polite">ESPERANDO VEHÍCULO</div>
+      </div>
+    </div>
   </div>
 </div>
-
 </main>
 <script type="module" src="js/barrera.js"></script>
 </body>

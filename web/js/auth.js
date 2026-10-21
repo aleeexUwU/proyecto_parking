@@ -23,7 +23,7 @@ $('#f-login').addEventListener('submit', e => {
   const m = $('#m-login');
   enviar(e.target, m, async () => {
     const { error } = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-pass').value });
-    if (error) return msg(m, error.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos.' : error.message, 'error');
+    if (error) return msg(m, error.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos. Si acabas de registrarte, confirma antes tu email.' : error, 'error');
     location.href = destino;
   });
 });
@@ -42,7 +42,7 @@ $('#f-reg').addEventListener('submit', e => {
         telefono: $('#r-tel').value.trim()
       } }
     });
-    if (error) return msg(m, error.message, 'error');
+    if (error) return msg(m, /already registered/i.test(error.message) ? 'Ya existe una cuenta con ese email. Entra con tu contraseña.' : error, 'error');
     if (data.session) location.href = destino;
     else msg(m, 'Cuenta creada. Revisa tu email para confirmarla y después entra.', 'ok');
   });

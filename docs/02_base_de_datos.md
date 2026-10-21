@@ -151,7 +151,7 @@ stateDiagram-v2
   finalizada --> [*]
 ```
 
-`pendiente_pago` y `no_presentado` existen en el `check` pero ninguna función los usa todavía (no hay proceso que marque las reservas no usadas).
+`no_presentado` lo pone `marcar_no_presentados()`, que pg_cron ejecuta cada 15 min: las reservas `activa` cuya `salida_prevista` ya pasó liberan su plaza. `pendiente_pago` existe en el `check` pero no se usa (el pago es simulado e inmediato). `crear_reserva` acepta un sexto parámetro opcional `p_metodo` (id de `metodo_pago` del propio cliente) que se guarda en el pago.
 
 ### metodo_pago
 

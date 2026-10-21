@@ -25,6 +25,31 @@
 <main id="contenido" class="pagina">
 <div class="cabecera no-imprimir"><h1>Mi cuenta</h1><span id="saludo" class="ayuda"></span></div>
 
+<div class="rejilla no-imprimir" style="align-items:start">
+<section class="panel" aria-labelledby="h-perfil">
+  <h2 id="h-perfil">Mis datos</h2>
+  <form id="f-perfil" novalidate>
+    <div class="campo"><label for="p-nombre">Nombre *</label><input id="p-nombre" autocomplete="given-name" required></div>
+    <div class="campo"><label for="p-apellidos">Apellidos *</label><input id="p-apellidos" autocomplete="family-name" required></div>
+    <div class="campo"><label for="p-dni">DNI / NIE *</label><input id="p-dni" required pattern="[0-9XYZxyz][0-9]{7}[A-Za-z]"></div>
+    <div class="campo"><label for="p-tel">Teléfono *</label><input id="p-tel" type="tel" autocomplete="tel" required pattern="[+0-9 ]{9,15}"></div>
+    <div class="campo"><label for="p-email">Email</label><input id="p-email" type="email" readonly aria-describedby="a-email"><p id="a-email" class="ayuda">El email es tu usuario de acceso y no se puede cambiar aquí.</p></div>
+    <button class="btn" type="submit">Guardar cambios</button>
+    <p id="m-perfil" class="msg" hidden role="status"></p>
+  </form>
+</section>
+<section class="panel" aria-labelledby="h-pago">
+  <h2 id="h-pago">Métodos de pago</h2>
+  <ul id="l-pago" class="lista-pago"></ul>
+  <form id="f-pago" novalidate>
+    <div class="campo"><label for="mp-tipo">Tipo</label><select id="mp-tipo"><option value="tarjeta">Tarjeta</option><option value="bizum">Bizum</option><option value="paypal">PayPal</option></select></div>
+    <div class="campo"><label for="mp-alias">Alias *</label><input id="mp-alias" required maxlength="40" aria-describedby="a-alias" placeholder="Visa ···4242"><p id="a-alias" class="ayuda">Solo un nombre para reconocerlo (por ejemplo, los 4 últimos dígitos). Nunca escribas el número completo ni el CVV.</p></div>
+    <button class="btn" type="submit">Añadir método</button>
+    <p id="m-pago" class="msg" hidden role="status"></p>
+  </form>
+</section>
+</div>
+
 <section class="panel no-imprimir" aria-labelledby="h-veh">
   <h2 id="h-veh">Mis vehículos</h2>
   <div class="tabla-wrap"><table><thead><tr><th scope="col">Matrícula</th><th scope="col">Vehículo</th><th scope="col">Color</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-veh"></tbody></table></div>
@@ -46,6 +71,7 @@
       <div class="campo"><label for="r-veh">Vehículo</label><select id="r-veh" required></select></div>
       <div class="campo"><label for="r-ent">Entrada</label><input id="r-ent" type="datetime-local" required></div>
       <div class="campo"><label for="r-sal">Salida</label><input id="r-sal" type="datetime-local" required></div>
+      <div class="campo"><label for="r-metodo">Pagar con</label><select id="r-metodo"></select></div>
     </div>
     <div class="fila-res" style="display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;margin:.5rem 0 1rem" aria-live="polite">
       <span>Plazas libres en ese horario: <span id="r-libres" class="led led-libre">---</span></span>
@@ -63,7 +89,14 @@
   <p id="m-mis" class="msg" hidden role="status"></p>
 </section>
 
-<section id="justificante" class="solo-imprimir" aria-hidden="true"></section>
+<dialog id="dlg-ticket" aria-labelledby="tk-titulo">
+  <div class="ticket-papel">
+    <div class="tk-barra no-imprimir"><h2 id="tk-titulo">Tu ticket</h2>
+      <form method="dialog"><button class="btn btn-sec" aria-label="Cerrar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>
+    <div id="ticket-cuerpo"></div>
+    <button id="tk-imprimir" class="btn no-imprimir" type="button" style="width:100%">Imprimir justificante</button>
+  </div>
+</dialog>
 
 </main>
 <script type="module" src="js/cuenta.js"></script>

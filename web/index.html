@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/landing.css">
 <script src="config.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -53,6 +54,8 @@
     </div>
     <div class="acera" aria-hidden="true"></div>
   </div>
+  <div class="lienzo3d" aria-hidden="true"></div>
+  <div class="fundido" aria-hidden="true"></div>
   <p class="pista" aria-hidden="true">Desliza para entrar</p>
 </section>
 
@@ -72,8 +75,15 @@
     <span class="columna" aria-hidden="true">P-1 · B</span>
     <h2>Plazas libres ahora</h2>
     <p>Datos en directo de nuestros parkings. El panel se actualiza cada minuto.</p>
-    <div id="lista-parkings" class="paneles" aria-live="polite">
-      <p class="ayuda">Cargando parkings…</p>
+    <div class="pk-layout">
+      <div id="lista-parkings" class="paneles" aria-live="polite" aria-busy="true">
+        <div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div>
+      </div>
+      <figure class="mapa">
+        <iframe id="mapa" title="Mapa de ubicación del parking seleccionado" loading="lazy" referrerpolicy="no-referrer"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=1.235%2C41.108%2C1.27%2C41.125&amp;layer=mapnik"></iframe>
+        <figcaption id="mapa-pie">Tarragona centro · © colaboradores de OpenStreetMap</figcaption>
+      </figure>
     </div>
   </section>
 

@@ -105,3 +105,16 @@
 .pasos li { counter-increment: p; position: relative; padding: 3.2rem 1rem 1rem; background: var(--losa); border-top: 6px solid var(--senal); }
 .pasos li::before { content: counter(p); position: absolute; top: .6rem; left: 1rem; font: 700 2rem/1 var(--fx); color: var(--senal); }
 .pasos p { margin: 0; color: var(--texto-2); }
+
+/* Capa WebGL: si carga, tapa la escena CSS (que queda como respaldo sin WebGL) */
+.lienzo3d { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; }
+.lienzo3d canvas { display: block; width: 100%; height: 100%; }
+.con-3d .lienzo3d { opacity: 1; }
+.fundido { position: absolute; inset: 0; background: var(--suelo); opacity: 0; pointer-events: none; }
+.pista { z-index: 2; text-shadow: 0 1px 3px #000; }
+.pk-layout { display: grid; gap: 1.5rem; }
+@media (min-width: 960px) { .pk-layout { grid-template-columns: 1.4fr 1fr; align-items: start; } .pk-layout .paneles { grid-template-columns: 1fr; } .mapa { position: sticky; top: 90px; } }
+.mapa { margin: 0; border: 3px solid #2c2b27; border-radius: 6px; overflow: hidden; background: #121211; }
+.mapa iframe { display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; filter: grayscale(.3) brightness(.92); }
+.mapa figcaption { padding: .5rem .75rem; font-size: .9rem; color: var(--texto-2); }
+.pk .fila .btn { flex: 1; }

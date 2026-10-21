@@ -13,7 +13,7 @@ Leyenda: **Hecho** · **Parcial** · **Pendiente**.
 | Base de datos MySQL | PostgreSQL gestionado por Supabase. Mismo modelo relacional (tablas, PK, FK, `check`, índices); SQL estándar con pocas diferencias de sintaxis | Hecho (equivalente) |
 | phpMyAdmin | Supabase Studio: Table Editor (ver y editar filas) y SQL Editor (ejecutar scripts). El esquema se aplica con `schema.sql` desde ahí | Hecho (equivalente) |
 | Certificado SSL / HTTPS | Vercel emite y renueva el certificado automáticamente; HSTS configurado en `vercel.json`. Supabase también va siempre por HTTPS | Hecho |
-| Monitorización | Supabase ofrece en su panel informes de uso, logs (API, Auth, Postgres) y *advisors* de seguridad y rendimiento. Vercel ofrece logs de despliegues y de peticiones. **No hay** una herramienta de monitorización propia (Zabbix, Uptime Kuma o similar) con alertas | Parcial: falta Zabbix / Uptime Kuma |
+| Monitorización | Supabase ofrece en su panel informes de uso, logs (API, Auth, Postgres) y *advisors* de seguridad y rendimiento. Vercel ofrece logs de despliegues y de peticiones. Además, `.github/workflows/monitor.yml` comprueba cada 30 min que las 5 páginas den 200 y que la API devuelva los parkings y calcule 5,28 € para 120 min; si falla, GitHub avisa por email. No es un Zabbix/Nagios en servidor aparte | Parcial: monitor con alertas hecho; falta Zabbix si el profe lo exige |
 | Copias de seguridad | Las copias automáticas de Supabase dependen del plan contratado (comprobar cuáles tiene el nuestro en Database → Backups). El esquema completo es reproducible con `schema.sql` desde Git. No hay copia propia de los datos programada ni probada | Parcial |
 
 ## Funcionalidad (casos de uso del Sprint 1)
@@ -24,7 +24,7 @@ Leyenda: **Hecho** · **Parcial** · **Pendiente**.
 | CU2 Registro | `auth.html` + trigger `crear_cliente_desde_auth` | Hecho |
 | CU3 Login con contraseña con hash | Supabase Auth (las contraseñas se guardan con hash) | Hecho |
 | CU4 Perfil y vehículos | Alta y baja de vehículos en `cuenta.html`, matrícula única normalizada. Editar el perfil desde la web no está implementado (RLS sí lo permite) | Parcial |
-| CU4 Métodos de pago | Tabla `metodo_pago` con RLS creada; sin interfaz en la web | Pendiente |
+| CU4 Métodos de pago | Alta/baja en Mi cuenta (solo tipo + alias, nunca número ni CVV) y selector al reservar (`p_metodo`) | Hecho (pago simulado) |
 | CU5 Reservar con validación de solape y plazas | `crear_reserva` (bloqueo del parking + comprobación de solapes) | Hecho |
 | CU6 Aceptar condiciones y pagar | Aceptación obligatoria y guardada con fecha; pago **simulado** (se registra un `pago` ok, sin pasarela real) | Parcial (pago simulado) |
 | CU7 PDF / justificante de reserva | Justificante imprimible con `window.print()` (se puede guardar como PDF). No se genera un PDF en el servidor | Hecho (por impresión) |
@@ -33,7 +33,7 @@ Leyenda: **Hecho** · **Parcial** · **Pendiente**.
 | CU10 Salida y cobro del exceso | `barrera_salida`: exceso en reservas web, estancia completa sin reserva | Hecho (simulado) |
 | CU11 CRUD de parkings y plazas | `admin.html`: alta y edición, activar/desactivar (no se borra), plazas y tarifas | Hecho |
 | CU12 Buscar y filtrar reservas | `admin.html` por matrícula, estado y fecha | Hecho |
-| CU13 Modificar estado de una reserva | No hay botón en el panel; solo desde Supabase Studio | Pendiente |
+| CU13 Modificar estado de una reserva | Desplegable de estado en la búsqueda del panel de admin, con confirmación | Hecho |
 | Precio = minutos × tarifa × 1,10 | `calcular_precio`; 120 min = 5,28 € comprobado en `tests.sql` | Hecho |
 | Localizador `TK-AAAA-XXXX` | Generado en `crear_reserva` y `barrera_entrada` | Hecho |
 
@@ -45,7 +45,7 @@ Leyenda: **Hecho** · **Parcial** · **Pendiente**.
 | Contraseñas cifradas | Supabase Auth; claves de dispositivo con bcrypt (`pgcrypto`) | Hecho |
 | Auditoría | `log_auditoria` y `acceso` | Hecho |
 | Sin secretos en el repositorio | Solo la anon key (pública por diseño). Las claves demo de dispositivo son públicas y hay que cambiarlas para un uso real | Parcial (cambiar claves demo) |
-| Configuración de Auth para producción | Site URL y Redirect URLs con la URL de Vercel | Pendiente (paso manual de Alex) |
+| Configuración de Auth para producción | Site URL y Redirect URLs con la URL de Vercel | Hecho (21/10/2026) |
 
 ## Pruebas y documentación
 

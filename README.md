@@ -6,7 +6,7 @@ Un visitante consulta los parkings, las plazas libres y la tarifa. Un cliente re
 
 ## Capturas
 
-> Pendiente: añadir capturas cuando termine el rediseño visual de `web/`.
+> Pendiente: añadir capturas de la web publicada.
 
 | Página | Captura |
 |---|---|
@@ -77,5 +77,5 @@ Guía completa (Vercel y usuario administrador incluidos): [docs/04_despliegue.m
 
 - Esquema aplicado y `tests.sql` superado en el proyecto remoto de Supabase el 21/10/2026.
 - Web en Vercel: <https://proyectoparking-web.vercel.app/> (cada push a `main` redespliega).
-- Pendiente: configurar Site URL y Redirect URLs de Supabase Auth con la URL de Vercel (paso manual).
+- Auth de Supabase configurada con la URL de Vercel. Monitor cada 30 min en GitHub Actions.
 - Código: <https://github.com/aleeexUwU/proyecto_parking>

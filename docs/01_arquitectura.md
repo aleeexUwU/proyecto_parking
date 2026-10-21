@@ -74,7 +74,7 @@ sequenceDiagram
 | Login | sesiones PHP + `password_hash` | Supabase Auth (contraseñas con hash + JWT) | Gestión de contraseñas y confirmación por email ya resueltas |
 | Servidor web + SSL | Apache + certificado | Vercel (HTTPS automático; HSTS en `vercel.json`) | Certificado y renovación automáticos |
 
-Ventajas para el equipo: no hay servidor que parchear, desplegar es hacer push a GitHub y la base de datos es la única fuente de verdad. Inconvenientes: dependemos de dos servicios externos en su plan gratuito y la monitorización propia (Zabbix / Uptime Kuma) sigue pendiente. Ver [07_cumplimiento_enunciado.md](07_cumplimiento_enunciado.md).
+Ventajas para el equipo: no hay servidor que parchear, desplegar es hacer push a GitHub y la base de datos es la única fuente de verdad. Inconvenientes: dependemos de dos servicios externos en su plan gratuito y la monitorización es un job de GitHub Actions (`.github/workflows/monitor.yml`), no un Zabbix propio. Ver [07_cumplimiento_enunciado.md](07_cumplimiento_enunciado.md).
 
 ## Seguridad
 

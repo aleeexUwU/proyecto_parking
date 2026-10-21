@@ -88,7 +88,7 @@ La anon key es pública (va en el navegador). **Nunca** pongas aquí la `service
 
 ## 8. Configurar las URL de Auth en Supabase (paso manual)
 
-> Estado: pendiente, lo hace Alex a mano.
+> Estado: hecho (21/10/2026).
 
 Sin esto, los enlaces de confirmación de registro (y de recuperación de contraseña) apuntan a `localhost`.
 
