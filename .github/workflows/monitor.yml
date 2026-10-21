@@ -1,0 +1,28 @@
+# Monitorización: cada 30 min comprueba la web (Vercel) y la API (Supabase).
+# Si falla, GitHub marca el run en rojo y avisa por email al dueño del repo.
+name: Monitor
+on:
+  schedule: [{ cron: '*/30 * * * *' }]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Web responde
+        run: |
+          for p in "" auth cuenta barrera admin; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://proyectoparking-web.vercel.app/$p")
+            echo "/$p -> $code"; [ "$code" = 200 ] || exit 1
+          done
+      - name: API de Supabase responde y calcula bien
+        run: |
+          URL=$(grep -oP "SUPABASE_URL:\s*'\K[^']+" web/config.js)
+          KEY=$(grep -oP "SUPABASE_ANON_KEY:\s*'\K[^']+" web/config.js)
+          H=(-H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json")
+          n=$(curl -sf "${H[@]}" "$URL/rest/v1/v_parkings?select=id_parking" | jq length)
+          echo "parkings: $n"; [ "$n" -ge 1 ]
+          t=$(curl -sf "${H[@]}" -X POST "$URL/rest/v1/rpc/calcular_precio" \
+               -d '{"p_parking":1,"p_entrada":"2026-11-01T10:00:00Z","p_salida":"2026-11-01T12:00:00Z"}' | jq .total)
+          echo "total 120 min: $t"; [ "$t" = 5.28 ]

@@ -296,13 +296,17 @@ begin
                                 and coalesce(r.salida_prevista, 'infinity') > p_entrada));
 end $$;
 
+drop function if exists crear_reserva(int, int, timestamptz, timestamptz, boolean);  -- firma antigua sin p_metodo
 create or replace function crear_reserva(p_parking int, p_vehiculo int, p_entrada timestamptz,
-                                         p_salida timestamptz, p_acepta boolean)
+                                         p_salida timestamptz, p_acepta boolean, p_metodo int default null)
 returns json language plpgsql security definer set search_path = public as $$
 declare
   v_uid uuid := auth.uid(); v_mat text; v_plaza int; v_precio json; v_id int; v_loc text;
 begin
   if v_uid is null then raise exception 'Debes iniciar sesión para reservar'; end if;
+  if p_metodo is not null and not exists (select 1 from metodo_pago where id_metodo = p_metodo and id_cliente = v_uid) then
+    raise exception 'El método de pago no existe o no es tuyo';
+  end if;
   if p_acepta is not true then raise exception 'Debes aceptar las condiciones'; end if;
   if p_entrada <= now() then raise exception 'La entrada debe ser futura'; end if;
   if p_salida <= p_entrada then raise exception 'La salida debe ser posterior a la entrada'; end if;
@@ -329,8 +333,8 @@ begin
                        fecha_aceptacion_condiciones)
   values (v_id, v_loc, v_uid, p_vehiculo, v_mat, p_parking, v_plaza, 'web', p_entrada, p_salida,
           (v_precio->>'importe_base')::numeric, (v_precio->>'gastos_gestion')::numeric, 'activa', now());
-  insert into pago (id_reserva, concepto, importe, estado)                    -- pago simulado
-  values (v_id, 'reserva', (v_precio->>'total')::numeric, 'ok');
+  insert into pago (id_reserva, id_metodo, concepto, importe, estado)         -- pago simulado
+  values (v_id, p_metodo, 'reserva', (v_precio->>'total')::numeric, 'ok');
   insert into log_auditoria (usuario, accion, detalle)
   values (v_uid, 'crear_reserva', json_build_object('id_reserva', v_id, 'localizador', v_loc)::jsonb);
   return json_build_object('id_reserva', v_id, 'localizador', v_loc, 'total', (v_precio->>'total')::numeric);
@@ -416,6 +420,7 @@ begin
   select id_dispositivo into v_disp from dispositivo
    where id_parking = p_parking and clave_hash = crypt(coalesce(p_clave, ''), clave_hash) limit 1;
   if v_disp is null then raise exception 'Clave de dispositivo no válida'; end if;
+  if v_mat = '' then raise exception 'Matrícula vacía'; end if;
 
   select * into r from reserva
    where matricula = v_mat and id_parking = p_parking and estado = 'en_curso'
@@ -451,6 +456,18 @@ begin
                            'minutos', v_min, 'importe', v_importe);
 end $$;
 
+-- Reservas web que nunca entraron y cuya salida prevista ya pasó: liberan la plaza.
+create or replace function marcar_no_presentados() returns int
+language sql security definer set search_path = public as $$
+  with u as (update reserva set estado = 'no_presentado'
+              where estado = 'activa' and salida_prevista < now() returning 1)
+  select count(*)::int from u;
+$$;
+
+-- Job cada 15 min (pg_cron de Supabase).
+create extension if not exists pg_cron;
+select cron.schedule('marcar_no_presentados', '*/15 * * * *', 'select public.marcar_no_presentados()');
+
 -- ---------------------------------------------------------------------
 -- Vista pública (security_invoker off: solo expone datos públicos)
 -- ---------------------------------------------------------------------
@@ -476,7 +493,7 @@ grant execute on function calcular_precio(int, timestamptz, timestamptz) to anon
 grant execute on function plazas_libres(int, timestamptz, timestamptz) to anon, authenticated;
 grant execute on function barrera_entrada(int, text, text) to anon, authenticated;
 grant execute on function barrera_salida(int, text, text) to anon, authenticated;
-grant execute on function crear_reserva(int, int, timestamptz, timestamptz, boolean) to authenticated;
+grant execute on function crear_reserva(int, int, timestamptz, timestamptz, boolean, int) to authenticated;
 grant execute on function cancelar_reserva(int) to authenticated;
 grant select on v_parkings to anon, authenticated;
 
