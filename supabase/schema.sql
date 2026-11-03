@@ -357,6 +357,53 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- Editar reserva propia 'activa' antes de la entrada: cambia vehículo y horario en el mismo parking.
+-- Conserva la plaza si sigue libre; si no, busca otra. La diferencia de precio se cobra o se reembolsa.
+create or replace function editar_reserva(p_id int, p_vehiculo int, p_entrada timestamptz, p_salida timestamptz)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid(); r reserva; v_mat text; v_plaza int; v_precio json; v_dif numeric;
+begin
+  if v_uid is null then raise exception 'Debes iniciar sesión'; end if;
+  select * into r from reserva where id_reserva = p_id and id_cliente = v_uid for update;
+  if not found then raise exception 'Reserva no encontrada'; end if;
+  if r.estado <> 'activa' then raise exception 'Solo se pueden editar reservas activas'; end if;
+  if now() >= r.entrada_prevista then raise exception 'La reserva ya ha empezado'; end if;
+  if p_entrada <= now() then raise exception 'La entrada debe ser futura'; end if;
+  if p_salida <= p_entrada then raise exception 'La salida debe ser posterior a la entrada'; end if;
+  select matricula into v_mat from vehiculo
+   where id_vehiculo = p_vehiculo and id_cliente = v_uid and activo;
+  if v_mat is null then raise exception 'El vehículo no existe o no es tuyo'; end if;
+  perform 1 from parking where id_parking = r.id_parking and activo for update;  -- serializa con crear_reserva
+  if not found then raise exception 'Parking no disponible'; end if;
+
+  select p.id_plaza into v_plaza from plaza p
+   where p.id_parking = r.id_parking and p.reservable and p.estado = 'operativa'
+     and not exists (select 1 from reserva o
+                      where o.id_plaza = p.id_plaza and o.id_reserva <> p_id
+                        and o.estado in ('activa','en_curso')
+                        and o.entrada_prevista < p_salida
+                        and coalesce(o.salida_prevista, 'infinity') > p_entrada)
+   order by (p.id_plaza = r.id_plaza) desc, p.codigo limit 1;                    -- prioriza su plaza actual
+  if v_plaza is null then raise exception 'No hay plazas libres en ese horario'; end if;
+
+  v_precio := calcular_precio(r.id_parking, p_entrada, p_salida);
+  v_dif := (v_precio->>'total')::numeric - (r.importe_base + r.gastos_gestion);
+  update reserva set id_vehiculo = p_vehiculo, matricula = v_mat, id_plaza = v_plaza,
+                     entrada_prevista = p_entrada, salida_prevista = p_salida,
+                     importe_base = (v_precio->>'importe_base')::numeric,
+                     gastos_gestion = (v_precio->>'gastos_gestion')::numeric
+   where id_reserva = p_id;
+  if v_dif <> 0 then                                                             -- pago simulado de la diferencia
+    insert into pago (id_reserva, concepto, importe, estado)
+    values (p_id, case when v_dif > 0 then 'reserva' else 'reembolso' end, abs(v_dif), 'ok');
+  end if;
+  insert into log_auditoria (usuario, accion, detalle)
+  values (v_uid, 'editar_reserva', json_build_object('id_reserva', p_id, 'localizador', r.localizador,
+          'diferencia', v_dif)::jsonb);
+  return json_build_object('ok', true, 'total', (v_precio->>'total')::numeric, 'diferencia', v_dif);
+end $$;
+
 create or replace function barrera_entrada(p_parking int, p_matricula text, p_clave text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare
@@ -495,6 +542,7 @@ grant execute on function barrera_entrada(int, text, text) to anon, authenticate
 grant execute on function barrera_salida(int, text, text) to anon, authenticated;
 grant execute on function crear_reserva(int, int, timestamptz, timestamptz, boolean, int) to authenticated;
 grant execute on function cancelar_reserva(int) to authenticated;
+grant execute on function editar_reserva(int, int, timestamptz, timestamptz) to authenticated;
 grant select on v_parkings to anon, authenticated;
 
 -- ---------------------------------------------------------------------

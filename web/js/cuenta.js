@@ -125,12 +125,13 @@ async function cargarReservas() {
   $('#t-res').innerHTML = data.map(r => `<tr><td><strong>${esc(r.localizador)}</strong></td><td>${esc(nombreParking[r.id_parking] || r.id_parking)}</td><td>${esc(r.matricula)}</td>
     <td>${fecha(r.entrada_prevista)}</td><td>${fecha(r.salida_prevista)}</td><td>${eur(Number(r.importe_base) + Number(r.gastos_gestion))}</td>
     <td><span class="estado estado-${r.estado}">${r.estado.replace('_', ' ')}</span></td>
-    <td style="white-space:nowrap">${r.estado === 'activa' && new Date(r.entrada_prevista) > new Date() ? `<button class="btn btn-peligro" data-cancelar="${r.id_reserva}">Cancelar</button> ` : ''}
+    <td style="white-space:nowrap">${r.estado === 'activa' && new Date(r.entrada_prevista) > new Date() ? `<button class="btn btn-sec" data-editar="${r.id_reserva}">Editar</button> <button class="btn btn-peligro" data-cancelar="${r.id_reserva}">Cancelar</button> ` : ''}
       <button class="btn btn-sec" data-imprimir="${r.id_reserva}">${icono('ticket')}Ticket</button></td></tr>`).join('')
     || `<tr><td colspan="8"><div class="vacio">${icono('ticket')}<strong>Todavía no tienes reservas</strong><a href="#reservar">Reserva tu primera plaza</a></div></td></tr>`;
 }
 $('#t-res').addEventListener('click', async e => {
-  const { cancelar, imprimir } = e.target.dataset;
+  const { cancelar, imprimir, editar } = e.target.dataset;
+  if (editar) abrirEditar(+editar);
   if (cancelar) {
     if (!await confirmar('¿Cancelar la reserva? Se te devolverá el importe pagado.', { si: 'Cancelar reserva', peligro: true })) return;
     const { error } = await sb.rpc('cancelar_reserva', { p_id: +cancelar });
@@ -138,6 +139,43 @@ $('#t-res').addEventListener('click', async e => {
     cargarReservas();
   }
   if (imprimir) verTicket(+imprimir);
+});
+
+// ---------- Editar reserva: mismo parking; cambia vehículo y horario, cobra o devuelve la diferencia ----------
+let editando = null;
+const paramsEd = () => ({ p_parking: editando.id_parking, p_entrada: new Date($('#ed-ent').value).toISOString(), p_salida: new Date($('#ed-sal').value).toISOString() });
+function abrirEditar(id) {
+  editando = reservas.find(x => x.id_reserva == id); if (!editando) return;
+  $('#ed-loc').textContent = `${editando.localizador} · ${nombreParking[editando.id_parking] || ''}`;
+  $('#ed-veh').innerHTML = vehiculos.map(v => `<option value="${v.id_vehiculo}">${esc(v.matricula)}</option>`).join('');
+  $('#ed-veh').value = editando.id_vehiculo;
+  $('#ed-ent').value = isoLocal(new Date(editando.entrada_prevista)); $('#ed-sal').value = isoLocal(new Date(editando.salida_prevista));
+  $('#m-editar').hidden = true; previsualizarEd(); $('#dlg-editar').showModal();
+}
+async function previsualizarEd() {
+  if (!$('#ed-ent').value || !$('#ed-sal').value || new Date($('#ed-sal').value) <= new Date($('#ed-ent').value)) {
+    $('#ed-total').textContent = '—'; $('#ed-det').textContent = 'La salida debe ser posterior a la entrada'; return;
+  }
+  const { data, error } = await sb.rpc('calcular_precio', paramsEd());
+  if (error) { $('#ed-total').textContent = '—'; $('#ed-det').textContent = errorHumano(error); return; }
+  const dif = data.total - (Number(editando.importe_base) + Number(editando.gastos_gestion));
+  $('#ed-total').textContent = eur(data.total);
+  $('#ed-det').textContent = dif > 0 ? `se cobrarán ${eur(dif)} más` : dif < 0 ? `se te devolverán ${eur(-dif)}` : 'mismo importe';
+}
+let te;
+$('#f-editar').addEventListener('input', () => { clearTimeout(te); te = setTimeout(previsualizarEd, 300); });
+$('#ed-cerrar').addEventListener('click', () => $('#dlg-editar').close());
+$('#f-editar').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+  const { data, error } = await sb.rpc('editar_reserva', { p_id: editando.id_reserva, p_vehiculo: +$('#ed-veh').value,
+    p_entrada: paramsEd().p_entrada, p_salida: paramsEd().p_salida });
+  b.disabled = false;
+  if (error) return msg($('#m-editar'), error, 'error');
+  $('#dlg-editar').close();
+  const d = Number(data.diferencia);
+  toast(`Reserva modificada. Nuevo total ${eur(data.total)}${d > 0 ? ` (cobro de ${eur(d)})` : d < 0 ? ` (reembolso de ${eur(-d)})` : ''}.`);
+  await cargarReservas(); previsualizar();
 });
 
 // Ticket: diálogo con código de barras del localizador; se imprime solo el ticket

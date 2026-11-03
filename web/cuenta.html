@@ -98,6 +98,21 @@
   </div>
 </dialog>
 
+<dialog id="dlg-editar" class="panel" aria-labelledby="ed-titulo">
+  <h2 id="ed-titulo">Editar reserva <span id="ed-loc" class="ayuda"></span></h2>
+  <form id="f-editar" novalidate>
+    <div class="campo"><label for="ed-veh">Vehículo</label><select id="ed-veh" required></select></div>
+    <div class="campo"><label for="ed-ent">Entrada</label><input id="ed-ent" type="datetime-local" required></div>
+    <div class="campo"><label for="ed-sal">Salida</label><input id="ed-sal" type="datetime-local" required></div>
+    <p>Nuevo total: <strong id="ed-total">—</strong> <span id="ed-det" class="ayuda"></span></p>
+    <p id="m-editar" class="msg" hidden role="status"></p>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-sec" type="button" id="ed-cerrar">Cerrar</button>
+      <button class="btn" type="submit">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
 </main>
 <script type="module" src="js/cuenta.js"></script>
 </body>
