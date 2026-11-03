@@ -28,7 +28,7 @@ Leyenda: **Hecho** · **Parcial** · **Pendiente**.
 | CU5 Reservar con validación de solape y plazas | `crear_reserva` (bloqueo del parking + comprobación de solapes) | Hecho |
 | CU6 Aceptar condiciones y pagar | Aceptación obligatoria y guardada con fecha; pago **simulado** (se registra un `pago` ok, sin pasarela real) | Parcial (pago simulado) |
 | CU7 PDF / justificante de reserva | Justificante imprimible con `window.print()` (se puede guardar como PDF). No se genera un PDF en el servidor | Hecho (por impresión) |
-| CU8 Ver y cancelar reservas, sin borrar | "Mis reservas" + `cancelar_reserva` (estado `cancelada` y reembolso) | Hecho |
+| CU8 Ver, editar y cancelar reservas, sin borrar | "Mis reservas" + `editar_reserva` (vehículo y horario, cobra o devuelve la diferencia) + `cancelar_reserva` (estado `cancelada` y reembolso) | Hecho |
 | CU9 Lectura de matrícula en la entrada | `barrera_entrada` + simulador `barrera.html` | Hecho (simulado) |
 | CU10 Salida y cobro del exceso | `barrera_salida`: exceso en reservas web, estancia completa sin reserva | Hecho (simulado) |
 | CU11 CRUD de parkings y plazas | `admin.html`: alta y edición, activar/desactivar (no se borra), plazas y tarifas | Hecho |
