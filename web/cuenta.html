@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/legal.css">
+<script src="js/i18n-dict.js"></script>
+<script src="js/i18n.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
@@ -15,19 +18,19 @@
 <nav class="nav" aria-label="Principal">
   <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
   <ul>
-    <li><a data-p="index" href="index.html">Inicio</a></li>
-    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
-    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
-    <li><a data-p="admin" href="admin.html">Admin</a></li>
-    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+    <li><a data-p="index" href="index.html"><span data-i18n="nav.inicio">Inicio</span></a></li>
+    <li><a data-p="cuenta" href="cuenta.html"><span data-i18n="nav.cuenta">Mi cuenta</span></a></li>
+    <li><a data-p="barrera" href="barrera.html"><span data-i18n="nav.barrera">Barrera</span></a></li>
+    <li><a data-p="admin" href="admin.html"><span data-i18n="nav.admin">Admin</span></a></li>
+    <li><a data-p="auth" href="auth.html"><span data-i18n="nav.auth">Entrar</span></a></li>
   </ul>
 </nav>
 <main id="contenido" class="pagina">
-<div class="cabecera no-imprimir"><h1>Mi cuenta</h1><span id="saludo" class="ayuda"></span></div>
+<div class="cabecera no-imprimir"><h1 data-i18n="cta.h1">Mi cuenta</h1><span id="saludo" class="ayuda"></span></div>
 
 <div class="rejilla no-imprimir" style="align-items:start">
 <section class="panel" aria-labelledby="h-perfil">
-  <h2 id="h-perfil">Mis datos</h2>
+  <h2 id="h-perfil" data-i18n="cta.h_datos">Mis datos</h2>
   <form id="f-perfil" novalidate>
     <div class="campo"><label for="p-nombre">Nombre *</label><input id="p-nombre" autocomplete="given-name" required></div>
     <div class="campo"><label for="p-apellidos">Apellidos *</label><input id="p-apellidos" autocomplete="family-name" required></div>
@@ -39,7 +42,7 @@
   </form>
 </section>
 <section class="panel" aria-labelledby="h-pago">
-  <h2 id="h-pago">Métodos de pago</h2>
+  <h2 id="h-pago" data-i18n="cta.h_pago">Métodos de pago</h2>
   <ul id="l-pago" class="lista-pago"></ul>
   <form id="f-pago" novalidate>
     <div class="campo"><label for="mp-tipo">Tipo</label><select id="mp-tipo"><option value="tarjeta">Tarjeta</option><option value="bizum">Bizum</option><option value="paypal">PayPal</option></select></div>
@@ -51,7 +54,7 @@
 </div>
 
 <section class="panel no-imprimir" aria-labelledby="h-veh">
-  <h2 id="h-veh">Mis vehículos</h2>
+  <h2 id="h-veh" data-i18n="cta.h_veh">Mis vehículos</h2>
   <div class="tabla-wrap"><table><thead><tr><th scope="col">Matrícula</th><th scope="col">Vehículo</th><th scope="col">Color</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-veh"></tbody></table></div>
   <form id="f-veh" class="rejilla" style="margin-top:1rem" novalidate>
     <div class="campo"><label for="v-mat">Matrícula *</label><input id="v-mat" required autocapitalize="characters" placeholder="1234 ABC"></div>
@@ -64,7 +67,7 @@
 </section>
 
 <section id="reservar" class="panel no-imprimir" aria-labelledby="h-res">
-  <h2 id="h-res">Reservar plaza</h2>
+  <h2 id="h-res" data-i18n="cta.h_res">Reservar plaza</h2>
   <form id="f-res" novalidate>
     <div class="rejilla">
       <div class="campo"><label for="r-parking">Parking</label><select id="r-parking" required></select></div>
@@ -84,7 +87,7 @@
 </section>
 
 <section class="panel no-imprimir" aria-labelledby="h-mis">
-  <h2 id="h-mis">Mis reservas</h2>
+  <h2 id="h-mis" data-i18n="cta.h_mis">Mis reservas</h2>
   <div class="tabla-wrap"><table><thead><tr><th scope="col">Localizador</th><th scope="col">Parking</th><th scope="col">Matrícula</th><th scope="col">Entrada</th><th scope="col">Salida</th><th scope="col">Importe</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody id="t-res"></tbody></table></div>
   <p id="m-mis" class="msg" hidden role="status"></p>
 </section>
@@ -99,6 +102,28 @@
 </dialog>
 
 </main>
+<footer class="pie">
+  <div class="pie-bloque">
+    <strong>Parking Mèdol</strong>
+    <span>Mèdol Sistemes · Tarragona</span>
+  </div>
+  <div class="pie-bloque pie-links">
+    <a href="auth.html" data-i18n="pie.crear">Crear cuenta</a>
+    <a href="cuenta.html" data-i18n="pie.reservas">Mis reservas</a>
+  </div>
+  <div class="pie-bloque">
+    <span>Proyecto ASIX2 · Curso 2026-27</span>
+    <span data-pie-contacto></span>
+  </div>
+  <div class="pie-bloque">
+    <span data-i18n="imp.idioma">Idioma</span>
+    <span class="lang-switch">
+      <button type="button" class="lang-btn lang-activo" data-set-lang="es" aria-pressed="true">ES</button>
+      <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </span>
+  </div>
+</footer>
 <script type="module" src="js/cuenta.js"></script>
+<script type="module" src="js/cookies.js"></script>
 </body>
 </html>

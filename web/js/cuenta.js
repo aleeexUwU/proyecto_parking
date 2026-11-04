@@ -1,5 +1,6 @@
 import { sb, $, eur, fecha, esc, msg, isoLocal, usuario, toast, icono, skelFilas, errorHumano, confirmar } from './supabase.js';
 import { code39 } from './codigo.js';
+import { t, estado } from './idioma.js';
 
 const u = await usuario();
 if (sb && !u) location.replace('auth.html?next=cuenta.html');
@@ -17,12 +18,12 @@ $('#f-perfil').addEventListener('submit', async e => {
   const cambios = { nombre: $('#p-nombre').value.trim(), apellidos: $('#p-apellidos').value.trim(), dni: $('#p-dni').value.trim().toUpperCase(), telefono: $('#p-tel').value.trim() };
   const { error } = await sb.from('cliente').update(cambios).eq('id', u.id);
   if (error) return msg(m, error, 'error');
-  cli = { ...cli, ...cambios }; m.hidden = true; toast('Datos guardados.');
+  cli = { ...cli, ...cambios }; m.hidden = true; toast(t('js.datos_guardados'));
   $('#saludo').textContent = `${cli.nombre} ${cli.apellidos}`;
 });
 
 // ---------- Métodos de pago: solo tipo + alias, nunca número de tarjeta ni CVV ----------
-const nombreTipo = { tarjeta: 'Tarjeta', bizum: 'Bizum', paypal: 'PayPal' };
+const nombreTipo = (tipo) => t({ tarjeta: 'js.tipo_tarjeta', bizum: 'js.tipo_bizum', paypal: 'js.tipo_paypal' }[tipo] || tipo);
 async function cargarMetodos() {
   const { data, error } = await sb.from('metodo_pago').select('*').eq('id_cliente', u.id).order('fecha_alta');
   if (error) return msg($('#m-pago'), error, 'error');
@@ -35,17 +36,17 @@ async function cargarMetodos() {
 $('#f-pago').addEventListener('submit', async e => {
   e.preventDefault();
   const m = $('#m-pago'), alias = $('#mp-alias').value.trim();
-  if (!alias) { $('#mp-alias').focus(); return msg(m, 'Escribe un alias para reconocer el método.', 'error'); }
-  if (/\d{8,}/.test(alias.replace(/[\s-]/g, ''))) { $('#mp-alias').focus(); return msg(m, 'No escribas el número completo de la tarjeta: basta con los 4 últimos dígitos.', 'error'); }
+  if (!alias) { $('#mp-alias').focus(); return msg(m, t('js.escribe_alias'), 'error'); }
+  if (/\d{8,}/.test(alias.replace(/[\s-]/g, ''))) { $('#mp-alias').focus(); return msg(m, t('js.no_numero_tarjeta'), 'error'); }
   const { error } = await sb.from('metodo_pago').insert({ id_cliente: u.id, tipo: $('#mp-tipo').value, alias });
   if (error) return msg(m, error, 'error');
-  e.target.reset(); m.hidden = true; toast('Método de pago añadido.'); cargarMetodos();
+  e.target.reset(); m.hidden = true; toast(t('js.metodo_anadido')); cargarMetodos();
 });
 $('#l-pago').addEventListener('click', async e => {
   const id = e.target.closest('[data-quitar]')?.dataset.quitar;
-  if (!id || !await confirmar('¿Quitar este método de pago?', { si: 'Quitar', peligro: true })) return;
+  if (!id || !await confirmar(t('js.confirmar_quitar_pago'), { si: t('js.quitar'), peligro: true })) return;
   const { error } = await sb.from('metodo_pago').delete().eq('id_metodo', id);
-  toast(error ? errorHumano(error) : 'Método de pago quitado.', error ? 'error' : 'ok'); cargarMetodos();
+  toast(error ? errorHumano(error) : t('js.metodo_quitado'), error ? 'error' : 'ok'); cargarMetodos();
 });
 cargarMetodos();
 $('#saludo').textContent = cli ? `${cli.nombre} ${cli.apellidos}` : u.email;
@@ -58,7 +59,7 @@ async function cargarVehiculos() {
   if (error) return msg($('#m-veh'), error, 'error');
   vehiculos = data;
   $('#t-veh').innerHTML = data.map(v => `<tr><td><strong>${esc(v.matricula)}</strong></td><td>${esc([v.marca, v.modelo].filter(Boolean).join(' ')) || '—'}</td><td>${esc(v.color) || '—'}</td>
-    <td><button class="btn btn-peligro" data-baja="${v.id_vehiculo}">Dar de baja</button></td></tr>`).join('')
+    <td><button class="btn btn-peligro" data-baja="${v.id_vehiculo}">${t('js.baja_veh')}</button></td></tr>`).join('')
     || `<tr><td colspan="4"><div class="vacio">${icono('coche')}<strong>Aún no tienes vehículos</strong>Añade la matrícula abajo: la usaremos para abrirte la barrera.</div></td></tr>`;
   $('#r-veh').innerHTML = data.map(v => `<option value="${v.id_vehiculo}">${esc(v.matricula)}</option>`).join('');
 }
@@ -66,16 +67,16 @@ $('#f-veh').addEventListener('submit', async e => {
   e.preventDefault();
   const m = $('#m-veh');
   const matricula = $('#v-mat').value.toUpperCase().replace(/[\s-]/g, '');
-  if (!/^[A-Z0-9]{4,10}$/.test(matricula)) { $('#v-mat').focus(); return msg(m, 'La matrícula debe tener entre 4 y 10 letras o números.', 'error'); }
+  if (!/^[A-Z0-9]{4,10}$/.test(matricula)) { $('#v-mat').focus(); return msg(m, t('js.matricula_invalida'), 'error'); }
   const { error } = await sb.from('vehiculo').insert({ id_cliente: u.id, matricula,
     marca: $('#v-marca').value.trim() || null, modelo: $('#v-modelo').value.trim() || null, color: $('#v-color').value.trim() || null });
-  if (error) return msg(m, error.code === '23505' ? 'Esa matrícula ya está registrada.' : error, 'error');
-  e.target.reset(); m.hidden = true; toast(`Vehículo ${matricula} añadido.`); cargarVehiculos();
+  if (error) return msg(m, error.code === '23505' ? t('js.matricula_ya') : error, 'error');
+  e.target.reset(); m.hidden = true; toast(t('js.vehiculo_anadido', { mat: matricula })); cargarVehiculos();
 });
 $('#t-veh').addEventListener('click', async e => {
-  const id = e.target.dataset.baja; if (!id || !await confirmar('¿Dar de baja este vehículo? Ya no podrás usarlo para reservar.', { si: 'Dar de baja', peligro: true })) return;
+  const id = e.target.dataset.baja; if (!id || !await confirmar(t('js.confirmar_baja'), { si: t('js.baja_veh'), peligro: true })) return;
   const { error } = await sb.from('vehiculo').update({ activo: false }).eq('id_vehiculo', id);
-  toast(error ? errorHumano(error) : 'Vehículo dado de baja.', error ? 'error' : 'ok');
+  toast(error ? errorHumano(error) : t('js.vehiculo_baja'), error ? 'error' : 'ok');
   cargarVehiculos();
 });
 
@@ -88,30 +89,30 @@ const ini = new Date(Date.now() + 3600e3); ini.setMinutes(0, 0, 0);
 $('#r-ent').value = isoLocal(ini); $('#r-sal').value = isoLocal(new Date(ini.getTime() + 2 * 3600e3));
 
 const params = () => ({ p_parking: +$('#r-parking').value, p_entrada: new Date($('#r-ent').value).toISOString(), p_salida: new Date($('#r-sal').value).toISOString() });
-let t;
-$('#f-res').addEventListener('input', e => { if (e.target.id !== 'r-acepta') { clearTimeout(t); t = setTimeout(previsualizar, 300); } });
+let timer;
+$('#f-res').addEventListener('input', e => { if (e.target.id !== 'r-acepta') { clearTimeout(timer); timer = setTimeout(previsualizar, 300); } });
 async function previsualizar() {
   const libres = $('#r-libres');
   if (!$('#r-ent').value || !$('#r-sal').value || new Date($('#r-sal').value) <= new Date($('#r-ent').value)) {
-    libres.textContent = '---'; $('#r-total').textContent = '—'; $('#r-det').textContent = 'La salida debe ser posterior a la entrada'; return;
+    libres.textContent = '---'; $('#r-total').textContent = '—'; $('#r-det').textContent = t('js.salida_posterior'); return;
   }
   const [l, p] = await Promise.all([sb.rpc('plazas_libres', params()), sb.rpc('calcular_precio', params())]);
   const n = l.data ?? 0;
   libres.textContent = String(n).padStart(3, '0');
   libres.className = 'led ' + (n > 0 ? 'led-libre' : 'led-completo');
   $('#r-total').textContent = p.error ? '—' : eur(p.data.total);
-  $('#r-det').textContent = p.error ? p.error.message : `${p.data.minutos} min, gestión incluida`;
+  $('#r-det').textContent = p.error ? p.error.message : `${t('js.gestion_incluida', { min: p.data.minutos })}`;
 }
 $('#f-res').addEventListener('submit', async e => {
   e.preventDefault();
   const m = $('#m-res');
-  if (!$('#r-veh').value) return msg(m, 'Añade primero un vehículo.', 'error');
-  if (!$('#r-acepta').checked) { $('#r-acepta').focus(); return msg(m, 'Debes aceptar las condiciones para reservar.', 'error'); }
+  if (!$('#r-veh').value) return msg(m, t('js.anade_vehiculo'), 'error');
+  if (!$('#r-acepta').checked) { $('#r-acepta').focus(); return msg(m, t('js.acepta_condiciones'), 'error'); }
   const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
   const { data, error } = await sb.rpc('crear_reserva', { ...params(), p_vehiculo: +$('#r-veh').value, p_acepta: true, p_metodo: $('#r-metodo').value ? +$('#r-metodo').value : null });
   b.disabled = false;
   if (error) return msg(m, error, 'error');
-  m.hidden = true; toast(`Reserva confirmada: ${data.localizador} (${eur(data.total)}).`);
+  m.hidden = true; toast(t('js.reserva_confirmada', { loc: data.localizador, total: eur(data.total) }));
   $('#r-acepta').checked = false; await cargarReservas(); previsualizar(); verTicket(data.id_reserva);
 });
 
@@ -132,9 +133,9 @@ async function cargarReservas() {
 $('#t-res').addEventListener('click', async e => {
   const { cancelar, imprimir } = e.target.dataset;
   if (cancelar) {
-    if (!await confirmar('¿Cancelar la reserva? Se te devolverá el importe pagado.', { si: 'Cancelar reserva', peligro: true })) return;
+    if (!await confirmar(t('js.confirmar_cancelar'), { si: t('js.cancelar'), peligro: true })) return;
     const { error } = await sb.rpc('cancelar_reserva', { p_id: +cancelar });
-    toast(error ? errorHumano(error) : 'Reserva cancelada. El reembolso está en camino.', error ? 'error' : 'ok');
+    toast(error ? errorHumano(error) : t('js.reserva_cancelada'), error ? 'error' : 'ok');
     cargarReservas();
   }
   if (imprimir) verTicket(+imprimir);
@@ -148,16 +149,16 @@ function verTicket(id) {
     <div class="tk-cab"><img src="img/medol_sistemes_simbolo.png" alt="" width="36" height="36"><div><strong>Parking Mèdol</strong><br><span>Mèdol Sistemes · Tarragona</span></div></div>
     <p class="tk-loc">${esc(r.localizador)}</p>
     <dl class="tk-dl">
-      <dt>Titular</dt><dd>${esc(cli ? `${cli.nombre} ${cli.apellidos}` : u.email)}</dd>
-      ${cli?.dni ? `<dt>DNI</dt><dd>${esc(cli.dni)}</dd>` : ''}
-      <dt>Parking</dt><dd>${esc(nombreParking[r.id_parking] || r.id_parking)}</dd>
-      <dt>Matrícula</dt><dd class="tk-mat">${esc(r.matricula)}</dd>
-      <dt>Entrada</dt><dd>${fecha(r.entrada_prevista)}</dd>
-      <dt>Salida</dt><dd>${fecha(r.salida_prevista)}</dd>
-      <dt>Importe</dt><dd>${eur(r.importe_base)}</dd>
-      <dt>Gestión</dt><dd>${eur(r.gastos_gestion)}</dd>
-      <dt>Total pagado</dt><dd><strong>${eur(total)}</strong></dd>
-      <dt>Estado</dt><dd><span class="estado estado-${r.estado}">${esc(r.estado.replace('_', ' '))}</span></dd>
+      <dt>${t('tk.titular')}</dt><dd>${esc(cli ? `${cli.nombre} ${cli.apellidos}` : u.email)}</dd>
+      ${cli?.dni ? `<dt>${t('tk.dni')}</dt><dd>${esc(cli.dni)}</dd>` : ''}
+      <dt>${t('tk.parking')}</dt><dd>${esc(nombreParking[r.id_parking] || r.id_parking)}</dd>
+      <dt>${t('tk.matricula')}</dt><dd class="tk-mat">${esc(r.matricula)}</dd>
+      <dt>${t('tk.entrada')}</dt><dd>${fecha(r.entrada_prevista)}</dd>
+      <dt>${t('tk.salida')}</dt><dd>${fecha(r.salida_prevista)}</dd>
+      <dt>${t('tk.importe')}</dt><dd>${eur(r.importe_base)}</dd>
+      <dt>${t('tk.gestion')}</dt><dd>${eur(r.gastos_gestion)}</dd>
+      <dt>${t('tk.total')}</dt><dd><strong>${eur(total)}</strong></dd>
+      <dt>${t('tk.estado')}</dt><dd><span class="estado estado-${r.estado}">${estado(r.estado)}</span></dd>
     </dl>
     ${code39(r.localizador)}
     <p class="tk-pie">Acceso por lectura de matrícula desde 30 min antes de la entrada. Condiciones aceptadas el ${fecha(r.fecha_aceptacion_condiciones)}.</p>`;

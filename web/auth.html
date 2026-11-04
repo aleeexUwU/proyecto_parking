@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/legal.css">
+<script src="js/i18n-dict.js"></script>
+<script src="js/i18n.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
@@ -15,38 +18,60 @@
 <nav class="nav" aria-label="Principal">
   <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
   <ul>
-    <li><a data-p="index" href="index.html">Inicio</a></li>
-    <li><a data-p="cuenta" href="cuenta.html">Mi cuenta</a></li>
-    <li><a data-p="barrera" href="barrera.html">Barrera</a></li>
-    <li><a data-p="admin" href="admin.html">Admin</a></li>
-    <li><a data-p="auth" href="auth.html">Entrar</a></li>
+    <li><a data-p="index" href="index.html"><span data-i18n="nav.inicio">Inicio</span></a></li>
+    <li><a data-p="cuenta" href="cuenta.html"><span data-i18n="nav.cuenta">Mi cuenta</span></a></li>
+    <li><a data-p="barrera" href="barrera.html"><span data-i18n="nav.barrera">Barrera</span></a></li>
+    <li><a data-p="admin" href="admin.html"><span data-i18n="nav.admin">Admin</span></a></li>
+    <li><a data-p="auth" href="auth.html"><span data-i18n="nav.auth">Entrar</span></a></li>
   </ul>
 </nav>
 <main id="contenido" class="pagina">
-<div class="cabecera"><h1>Acceso clientes</h1></div>
-<p>Para reservar necesitas una cuenta. Si ya la tienes, entra con tu email.</p>
+<div class="cabecera"><h1 data-i18n="auth.title">Acceso clientes</h1></div>
+<p data-i18n="auth.p">Para reservar necesitas una cuenta. Si ya la tienes, entra con tu email.</p>
 <div class="rejilla">
   <form id="f-login" class="panel" novalidate>
-    <h2>Entrar</h2>
-    <div class="campo"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email" required></div>
-    <div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
-    <button class="btn" type="submit">Entrar</button>
+    <h2 data-i18n="auth.entrar">Entrar</h2>
+    <div class="campo"><label for="l-email" data-i18n="auth.email">Email</label><input id="l-email" type="email" autocomplete="email" required></div>
+    <div class="campo"><label for="l-pass" data-i18n="auth.pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit" data-i18n="auth.boton_entrar">Entrar</button>
     <p id="m-login" class="msg" hidden role="status"></p>
   </form>
   <form id="f-reg" class="panel" novalidate>
-    <h2>Crear cuenta</h2>
-    <div class="campo"><label for="r-nombre">Nombre *</label><input id="r-nombre" autocomplete="given-name" required></div>
-    <div class="campo"><label for="r-apellidos">Apellidos *</label><input id="r-apellidos" autocomplete="family-name" required></div>
-    <div class="campo"><label for="r-dni">DNI / NIE *</label><input id="r-dni" required pattern="[0-9XYZxyz][0-9]{7}[A-Za-z]" aria-describedby="a-dni"><p id="a-dni" class="ayuda">8 cifras y letra, p. ej. 12345678Z.</p></div>
-    <div class="campo"><label for="r-tel">Teléfono *</label><input id="r-tel" type="tel" autocomplete="tel" required pattern="[+0-9 ]{9,15}"></div>
-    <div class="campo"><label for="r-email">Email *</label><input id="r-email" type="email" autocomplete="email" required></div>
-    <div class="campo"><label for="r-pass">Contraseña *</label><input id="r-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="a-pass"><p id="a-pass" class="ayuda">Mínimo 8 caracteres.</p></div>
-    <button class="btn" type="submit">Crear cuenta</button>
+    <h2 data-i18n="auth.crear">Crear cuenta</h2>
+    <div class="campo"><label for="r-nombre" data-i18n="auth.nombre">Nombre *</label><input id="r-nombre" autocomplete="given-name" required></div>
+    <div class="campo"><label for="r-apellidos" data-i18n="auth.apellidos">Apellidos *</label><input id="r-apellidos" autocomplete="family-name" required></div>
+    <div class="campo"><label for="r-dni" data-i18n="auth.dni">DNI / NIE *</label><input id="r-dni" required pattern="[0-9XYZxyz][0-9]{7}[A-Za-z]" aria-describedby="a-dni"><p id="a-dni" class="ayuda" data-i18n="auth.dni_ayuda">8 cifras y letra, p. ej. 12345678Z.</p></div>
+    <div class="campo"><label for="r-tel" data-i18n="auth.tel">Teléfono *</label><input id="r-tel" type="tel" autocomplete="tel" required pattern="[+0-9 ]{9,15}"></div>
+    <div class="campo"><label for="r-email" data-i18n="auth.email">Email *</label><input id="r-email" type="email" autocomplete="email" required></div>
+    <div class="campo"><label for="r-pass" data-i18n="auth.pass">Contraseña *</label><input id="r-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="a-pass"><p id="a-pass" class="ayuda" data-i18n="auth.pass_ayuda">Mínimo 8 caracteres.</p></div>
+    <button class="btn" type="submit" data-i18n="auth.boton_crear">Crear cuenta</button>
     <p id="m-reg" class="msg" hidden role="status"></p>
   </form>
 </div>
 
 </main>
+<footer class="pie">
+  <div class="pie-bloque">
+    <strong>Parking Mèdol</strong>
+    <span>Mèdol Sistemes · Tarragona</span>
+  </div>
+  <div class="pie-bloque pie-links">
+    <a href="auth.html" data-i18n="pie.crear">Crear cuenta</a>
+    <a href="cuenta.html" data-i18n="pie.reservas">Mis reservas</a>
+  </div>
+  <div class="pie-bloque">
+    <span>Proyecto ASIX2 · Curso 2026-27</span>
+    <span data-pie-contacto></span>
+  </div>
+  <div class="pie-bloque">
+    <span data-i18n="imp.idioma">Idioma</span>
+    <span class="lang-switch">
+      <button type="button" class="lang-btn lang-activo" data-set-lang="es" aria-pressed="true">ES</button>
+      <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </span>
+  </div>
+</footer>
 <script type="module" src="js/auth.js"></script>
+<script type="module" src="js/cookies.js"></script>
 </body>
 </html>
