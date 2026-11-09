@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · Parking Mèdol</title>
+<link rel="icon" href="img/medol_sistemes_simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/legal.css">
+<script src="js/i18n-dict.js"></script>
+<script src="js/i18n.js"></script>
+<script src="config.js"></script>
+</head>
+<body data-doc="privacidad">
+<a class="saltar" href="#contenido" data-i18n="imp.saltar">Saltar al contenido</a>
+<nav class="nav" aria-label="Principal">
+  <a class="marca" href="index.html"><img src="img/medol_sistemes_simbolo.png" alt="" width="32" height="32">Parking Mèdol</a>
+  <ul>
+    <li><a data-p="index" href="index.html"><span data-i18n="nav.inicio">Inicio</span></a></li>
+    <li><a data-p="cuenta" href="cuenta.html"><span data-i18n="nav.cuenta">Mi cuenta</span></a></li>
+    <li><a data-p="barrera" href="barrera.html"><span data-i18n="nav.barrera">Barrera</span></a></li>
+    <li><a data-p="admin" href="admin.html"><span data-i18n="nav.admin">Admin</span></a></li>
+    <li><a data-p="auth" href="auth.html"><span data-i18n="nav.auth">Entrar</span></a></li>
+  </ul>
+</nav>
+<main id="contenido" class="pagina">
+  <div class="cabecera"><h1 id="titulo">Política de privacidad · Parking Mèdol</h1><p id="actualizado"></p></div>
+  <div id="contacto" class="contacto"></div>
+  <div id="cuerpo-legal" class="legal">
+    <h2>1. Responsable del tratamiento</h2>
+    <p>El responsable del tratamiento de los datos personales es {titular} con CIF {cif} y domicilio en {domicilio}. Para cualquier ejercicio de derechos puedes escribir a {delegado} o a {email}.</p>
+    <h2>2. Que datos tratamos y con que finalidad</h2>
+    <p>Tratamos unicamente los datos necesarios para prestar el servicio de reserva de plazas y el control de acceso:</p>
+    <ul>
+      <li><strong>Cuenta y perfil:</strong> nombre, apellidos, DNI/NIE, email, telefono y vehiculos (matricula, marca, modelo y color).</li>
+      <li><strong>Reservas y pagos:</strong> localizador, parking, franja horaria, importe, metodo de pago (solo tipo y alias, nunca el numero completo de la tarjeta ni el CVV), estado de la reserva y fecha de aceptacion de las condiciones.</li>
+      <li><strong>Accesos al parking:</strong> matricula leida, fecha y hora, tipo de acceso (entrada o salida), resultado y motivo.</li>
+      <li><strong>Registro de auditoria:</strong> acciones realizadas sobre los datos y direccion IP de origen.</li>
+      <li><strong>Navegacion y cookies:</strong> idioma elegido y decision sobre las cookies.</li>
+    </ul>
+    <h2>3. Conservacion</h2>
+    <p>Los datos de la cuenta y del perfil se conservan mientras la cuenta este activa. Las reservas y los registros de acceso se conservan durante el plazo de 5 anos.</p>
+    <h2>4. Seguridad</h2>
+    <p>Las contrasenas se guardan cifradas con hash, el DNI/NIE se cifra y el acceso a la base de datos esta protegido por politicas de seguridad a nivel de fila (RLS) de Supabase.</p>
+    <h2>5. Tus derechos</h2>
+    <p>Puedes ejercer en cualquier momento los derechos de acceso, rectificacion, supresion, limitacion, oposicion y portabilidad escribiendo a <a href="mailto:{delegado}">{delegado}</a> o a <a href="mailto:{email}">{email}</a>.</p>
+    <p>Si consideras que no hemos atendido correctamente tu solicitud, puedes reclamar ante la Agencia Espanola de Proteccion de Datos (www.aepd.es).</p>
+    <h2>6. Menores de edad</h2>
+    <p>El servicio es para personas mayores de 18 anos. No tratamos conscientemente datos de menores de esa edad.</p>
+    <h2>7. Cambios en esta politica</h2>
+    <p>Actualizaremos esta politica cuando cambien el tratamiento o la normativa aplicable. La fecha de la ultima actualizacion aparece al principio de la pagina.</p>
+  </div>
+</main>
+<footer class="pie">
+  <div class="pie-bloque">
+    <strong>Parking Mèdol</strong>
+    <span>Mèdol Sistemes · Tarragona</span>
+  </div>
+  <div class="pie-bloque pie-links">
+    <a href="auth.html" data-i18n="pie.crear">Crear cuenta</a>
+    <a href="cuenta.html" data-i18n="pie.reservas">Mis reservas</a>
+  </div>
+  <div class="pie-bloque">
+    <span>Proyecto ASIX2 · Curso 2026-27</span>
+    <span data-pie-contacto></span>
+  </div>
+  <div class="pie-bloque">
+    <span data-i18n="imp.idioma">Idioma</span>
+    <span class="lang-switch">
+      <button type="button" class="lang-btn lang-activo" data-set-lang="es" aria-pressed="true">ES</button>
+      <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </span>
+  </div>
+</footer>
+<script type="module" src="js/legal.js"></script>
+<script type="module" src="js/cookies.js"></script>
+</body>
+</html>

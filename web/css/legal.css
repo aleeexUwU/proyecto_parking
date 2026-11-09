@@ -1,0 +1,93 @@
+/* Selector de idioma, banner de cookies y paginas legales */
+
+/* ------------------------------ Selector de idioma ------------------------------ */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+  background: var(--losa); border: 1px solid var(--linea); border-radius: var(--r);
+}
+.lang-switch button {
+  min-width: 2.6rem; min-height: 40px; padding: .3rem .5rem; cursor: pointer;
+  font: 600 .95rem var(--fx); letter-spacing: .04em;
+  color: var(--texto-2); background: transparent; border: 0; border-radius: 2px;
+}
+.lang-switch button:hover { color: var(--texto); background: var(--hormigon); }
+.lang-switch button.lang-activo { background: var(--senal); color: var(--tinta); }
+.lang-switch button:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+
+/* Evita el parpadeo mientras se aplica el idioma guardado */
+html.sin-i18n body { visibility: hidden; }
+
+/* ------------------------------ Banner de cookies ------------------------------ */
+.ck-banner {
+  position: fixed; inset: auto 0 0 0; z-index: 300;
+  background: #1a1a18; border-top: 4px solid var(--senal);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, .55);
+  animation: ck-entra .25s ease-out;
+}
+@keyframes ck-entra { from { transform: translateY(100%); } }
+.ck-caja { max-width: 1100px; margin: 0 auto; padding: 1.1rem clamp(1rem, 4vw, 2rem); }
+.ck-caja .ck-titulo { font-size: 1.35rem; margin: 0 0 .35rem; }
+.ck-caja .ck-texto { margin: 0 0 .85rem; max-width: 80ch; font-size: .95rem; color: var(--texto-2); }
+.ck-caja .ck-texto a { color: var(--senal); }
+.ck-botones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ck-botones .btn { font-size: 1rem; min-height: 42px; }
+
+.ck-modal { max-width: min(560px, calc(100vw - 2rem)); }
+.ck-modal .ck-cats { display: grid; gap: .25rem; margin-bottom: 1rem; }
+.ck-fila {
+  display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between;
+  padding: .8rem .2rem; border-bottom: 1px solid var(--linea);
+}
+.ck-fila:last-child { border-bottom: 0; }
+.ck-fila-txt strong { display: block; font-family: var(--fx); font-size: 1.1rem; }
+.ck-fila-txt .ayuda { margin: .15rem 0 0; font-size: .85rem; }
+.ck-switch { flex: none; display: inline-flex; align-items: center; padding: .5rem; cursor: pointer; }
+.ck-switch input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--senal); cursor: pointer; }
+.ck-switch input[disabled] { opacity: .6; cursor: not-allowed; }
+
+/* Acción sobre la pagina legal (p.ej. volver a preferencias de cookies) */
+.ck-accion { display: flex; gap: .75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+
+/* ------------------------------ Paginas legales ------------------------------ */
+.legal { max-width: 860px; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem; }
+.legal h1 { margin-bottom: .3em; }
+.legal h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); margin-top: 2rem; }
+.legal h3 { font-size: 1.15rem; margin-top: 1.5rem; }
+.legal ul { padding-left: 1.2rem; max-width: 78ch; }
+.legal li { margin-bottom: .5rem; }
+.legal table { font-size: .95rem; }
+.legal code {
+  font: 500 .9em var(--fm); background: var(--suelo); border: 1px solid var(--linea);
+  border-radius: 3px; padding: .05em .35em; white-space: nowrap;
+}
+.legal mark.pendiente {
+  background: rgba(245, 183, 0, .22); color: #ffd666;
+  border-bottom: 2px dotted var(--senal); padding: 0 .2em; border-radius: 2px;
+}
+.legal .aviso-pendiente {
+  display: flex; gap: .75rem; align-items: flex-start;
+  padding: .9rem 1rem; margin: 0 0 2rem;
+  background: rgba(245, 183, 0, .1); border-left: 6px solid var(--senal); border-radius: var(--r);
+  font-size: .95rem;
+}
+.legal .aviso-pendiente strong { color: var(--senal); }
+.legal .firma { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--linea); font-size: .9rem; color: var(--texto-2); }
+
+/* Bloque de contacto */
+.contacto { display: grid; gap: .5rem; margin: 0 0 2rem; }
+.contacto div { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.contacto .etq { color: var(--texto-2); min-width: 9rem; margin: 0; }
+.contacto a { word-break: break-word; }
+
+/* Pie de pagina */
+footer.pie { flex-wrap: wrap; }
+.pie-bloque { display: flex; flex-direction: column; gap: .3rem; max-width: 34ch; }
+.pie-bloque strong { font-family: var(--fx); font-size: 1.15rem; color: var(--texto); }
+.pie-contacto a { word-break: break-word; }
+.pie-links { display: flex; flex-direction: column; gap: .35rem; }
+.pie-links a, .pie-btn {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; color: var(--senal); text-align: left; text-decoration: underline;
+}
+.pie-btn { color: var(--texto-2); }
+.pie-btn:hover { color: var(--senal); }
