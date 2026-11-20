@@ -79,3 +79,4 @@ Guía completa (Vercel y usuario administrador incluidos): [docs/04_despliegue.m
 - Web en Vercel: <https://proyectoparking-web.vercel.app/> (cada push a `main` redespliega).
 - Auth de Supabase configurada con la URL de Vercel. Monitor cada 30 min en GitHub Actions.
 - Código: <https://github.com/aleeexUwU/proyecto_parking>
+- Prueba de extremo a extremo superada el 20/11/2026 (registro, reserva, edición, cancelación, barrera, inglés y móvil): [docs/06_pruebas.md](docs/06_pruebas.md).

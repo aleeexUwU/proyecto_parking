@@ -111,3 +111,39 @@ URL: <https://proyectoparking-web.vercel.app/> (o local en `http://localhost:808
 | S01 | HTTPS y cabeceras | Revisar en DevTools → Network las cabeceras de la web de Vercel | HTTPS válido y cabeceras de `vercel.json` presentes | |
 | S02 | API anónima | `curl` a `/rest/v1/reserva` solo con la anon key | Lista vacía `[]` (RLS) | |
 | S03 | RPC reservada | Llamar a `crear_reserva` con la anon key sin sesión | Error de permisos | |
+
+## Prueba de extremo a extremo (20/11/2026)
+
+Script `pruebas/e2e.py` (Playwright). Crea un buzón temporal, se registra en la web, confirma el email, entra, da de alta un vehículo, reserva, abre el ticket, edita, cancela y pasa por la barrera. Se ejecutó contra la web publicada y contra la versión local con los arreglos.
+
+```bash
+pip install playwright && python -m playwright install chromium
+python pruebas/e2e.py https://proyectoparking-web.vercel.app
+```
+
+| Paso | Resultado obtenido |
+|---|---|
+| Registro + email de confirmación | OK: llega el correo y la cuenta queda confirmada |
+| Login y "Mi cuenta" | OK: saludo con nombre y apellidos |
+| Alta de vehículo | OK: aparece en "Mis vehículos" |
+| Reserva 2 h en Rambla Nova | OK: 18 plazas libres, 5,28 € (120 × 0,04 × 1,10), ticket TK-2026-00xx |
+| Editar a 3 h | OK: "se cobrarán 2,64 € más", total 7,92 € |
+| Cancelar | OK: estado `cancelada` y reembolso |
+| Barrera entrada sin reserva | OK: "BIENVENIDO · Entrada sin reserva" |
+| Barrera salida | OK: "Salida con cobro", 2 min → 0,09 € |
+| Web en inglés | OK tras los arreglos |
+| Móvil (390 px) sin scroll horizontal | OK tras los arreglos |
+
+Errores encontrados y corregidos en esta prueba (commits `2558e61` y `c6c43e7`):
+
+| # | Error | Causa | Arreglo |
+|---|---|---|---|
+| 1 | Enlaces de email y teléfono rotos en las páginas legales | El marcador amarillo de "dato pendiente" se metía dentro de `href="mailto:..."` | `legal.js` pone el valor limpio dentro de `mailto:` y `tel:` |
+| 2 | Scroll horizontal en móvil en privacidad, aviso y cookies | Emails largos y tabla de cookies más anchos que la pantalla | `legal.css`: corte de palabra en enlaces y tabla con scroll propio |
+| 3 | El botón Ticket no respondía al pulsar el icono | El clic caía en el `<svg>` y se leía su `dataset` | `cuenta.js` usa `closest('button')` |
+| 4 | Diálogo de cancelar con dos botones "Cancelar" | El botón de salir usaba el mismo texto | Botón "Volver" (`js.volver`) |
+| 5 | "Mis reservas" y "Editar reserva" no se traducían | Textos escritos a mano en `cuenta.js` | Claves de `i18n-dict.js` y `estado()` |
+| 6 | Botones de la barrera mostraban `bar.entrada` | Faltaban las claves en español | Añadidas en `i18n-dict.js` |
+| 7 | El enlace de confirmación llevaba a `.../]` (404) | Site URL de Supabase Auth con un `]` de más | `emailRedirectTo` en el registro y redirección `/]` → `/auth` en `vercel.json` |
+| 8 | Formulario de barrera y título de acceso en castellano con la web en inglés | Etiquetas sin `data-i18n`; el h1 usaba la clave del `<title>` | `data-i18n` en `barrera.html` y `auth.html` |
+| 9 | Tabla de tarifas de la portada sin traducir | Cabeceras sin `data-i18n` | `data-i18n` en `index.html` |
