@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/]", "destination": "/auth", "permanent": false }
+    { "source": "/(\]|%5D)", "destination": "/auth", "permanent": false }
   ],
   "headers": [
     {
