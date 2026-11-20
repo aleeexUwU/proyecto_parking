@@ -36,7 +36,7 @@ $('#f-reg').addEventListener('submit', e => {
     const { data, error } = await sb.auth.signUp({
       email: $('#r-email').value.trim(),
       password: $('#r-pass').value,
-      options: { data: {
+      options: { emailRedirectTo: location.origin + '/auth.html', data: {
         nombre: $('#r-nombre').value.trim(),
         apellidos: $('#r-apellidos').value.trim(),
         dni: $('#r-dni').value.trim().toUpperCase(),

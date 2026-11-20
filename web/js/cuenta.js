@@ -125,13 +125,13 @@ async function cargarReservas() {
   reservas = data;
   $('#t-res').innerHTML = data.map(r => `<tr><td><strong>${esc(r.localizador)}</strong></td><td>${esc(nombreParking[r.id_parking] || r.id_parking)}</td><td>${esc(r.matricula)}</td>
     <td>${fecha(r.entrada_prevista)}</td><td>${fecha(r.salida_prevista)}</td><td>${eur(Number(r.importe_base) + Number(r.gastos_gestion))}</td>
-    <td><span class="estado estado-${r.estado}">${r.estado.replace('_', ' ')}</span></td>
-    <td style="white-space:nowrap">${r.estado === 'activa' && new Date(r.entrada_prevista) > new Date() ? `<button class="btn btn-sec" data-editar="${r.id_reserva}">Editar</button> <button class="btn btn-peligro" data-cancelar="${r.id_reserva}">Cancelar</button> ` : ''}
+    <td><span class="estado estado-${r.estado}">${estado(r.estado)}</span></td>
+    <td style="white-space:nowrap">${r.estado === 'activa' && new Date(r.entrada_prevista) > new Date() ? `<button class="btn btn-sec" data-editar="${r.id_reserva}">${t('js.editar')}</button> <button class="btn btn-peligro" data-cancelar="${r.id_reserva}">${t('js.cancelar')}</button> ` : ''}
       <button class="btn btn-sec" data-imprimir="${r.id_reserva}">${icono('ticket')}Ticket</button></td></tr>`).join('')
-    || `<tr><td colspan="8"><div class="vacio">${icono('ticket')}<strong>Todavía no tienes reservas</strong><a href="#reservar">Reserva tu primera plaza</a></div></td></tr>`;
+    || `<tr><td colspan="8"><div class="vacio">${icono('ticket')}<strong>${t('js.sin_reservas')}</strong><a href="#reservar">${t('js.primera_reserva')}</a></div></td></tr>`;
 }
 $('#t-res').addEventListener('click', async e => {
-  const { cancelar, imprimir, editar } = e.target.dataset;
+  const { cancelar, imprimir, editar } = e.target.closest('button')?.dataset || {}; // el clic puede caer en el icono
   if (editar) abrirEditar(+editar);
   if (cancelar) {
     if (!await confirmar(t('js.confirmar_cancelar'), { si: t('js.cancelar'), peligro: true })) return;
@@ -155,13 +155,13 @@ function abrirEditar(id) {
 }
 async function previsualizarEd() {
   if (!$('#ed-ent').value || !$('#ed-sal').value || new Date($('#ed-sal').value) <= new Date($('#ed-ent').value)) {
-    $('#ed-total').textContent = '—'; $('#ed-det').textContent = 'La salida debe ser posterior a la entrada'; return;
+    $('#ed-total').textContent = '—'; $('#ed-det').textContent = t('js.salida_posterior'); return;
   }
   const { data, error } = await sb.rpc('calcular_precio', paramsEd());
   if (error) { $('#ed-total').textContent = '—'; $('#ed-det').textContent = errorHumano(error); return; }
   const dif = data.total - (Number(editando.importe_base) + Number(editando.gastos_gestion));
   $('#ed-total').textContent = eur(data.total);
-  $('#ed-det').textContent = dif > 0 ? `se cobrarán ${eur(dif)} más` : dif < 0 ? `se te devolverán ${eur(-dif)}` : 'mismo importe';
+  $('#ed-det').textContent = dif > 0 ? t('js.se_cobraran', { x: eur(dif) }) : dif < 0 ? t('js.se_devolveran', { x: eur(-dif) }) : t('js.mismo_importe');
 }
 let te;
 $('#f-editar').addEventListener('input', () => { clearTimeout(te); te = setTimeout(previsualizarEd, 300); });
@@ -175,7 +175,7 @@ $('#f-editar').addEventListener('submit', async e => {
   if (error) return msg($('#m-editar'), error, 'error');
   $('#dlg-editar').close();
   const d = Number(data.diferencia);
-  toast(`Reserva modificada. Nuevo total ${eur(data.total)}${d > 0 ? ` (cobro de ${eur(d)})` : d < 0 ? ` (reembolso de ${eur(-d)})` : ''}.`);
+  toast(t('js.reserva_modificada', { total: eur(data.total) }) + (d > 0 ? t('js.cobro_de', { x: eur(d) }) : d < 0 ? t('js.reembolso_de', { x: eur(-d) }) : ''));
   await cargarReservas(); previsualizar();
 });
 

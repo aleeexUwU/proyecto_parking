@@ -17,6 +17,9 @@ function sustituir(texto) {
   let salida = texto;
   ['titular', 'cif', 'domicilio', 'email', 'telefono', 'delegado', 'registro', 'web'].forEach(k => {
     const valor = L[k] || '';
+    // Dentro de href (mailto:/tel:) va el valor limpio: un <mark> ahí rompe el enlace.
+    salida = salida.split('mailto:{' + k + '}').join('mailto:' + valor)
+                   .split('tel:{' + k + '}').join('tel:' + valor.replace(/\s/g, ''));
     const rep = PENDIENTES.includes(k)
       ? '<mark class="pendiente" title="Dato pendiente de sustituir por el real">' + valor + '</mark>'
       : valor;

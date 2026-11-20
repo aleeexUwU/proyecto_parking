@@ -118,7 +118,7 @@ export function confirmar(texto, { si = 'js.confirmar', peligro = false } = {}) 
     const d = document.createElement('dialog');
     d.setAttribute('aria-labelledby', 'conf-txt');
     d.innerHTML = `<form method="dialog" class="conf"><p id="conf-txt">${esc(texto)}</p><div class="conf-bot">
-      <button class="btn btn-sec" value="no" autofocus>${t('js.cancelar')}</button><button class="btn ${peligro ? 'btn-peligro' : ''}" value="si">${esc(etiqueta)}</button></div></form>`;
+      <button class="btn btn-sec" value="no" autofocus>${t('js.volver')}</button><button class="btn ${peligro ? 'btn-peligro' : ''}" value="si">${esc(etiqueta)}</button></div></form>`;
     document.body.append(d);
     d.addEventListener('close', () => { res(d.returnValue === 'si'); d.remove(); });
     d.showModal();
