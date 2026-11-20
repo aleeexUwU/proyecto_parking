@@ -26,14 +26,14 @@
   </ul>
 </nav>
 <main id="contenido" class="pagina">
-<div class="cabecera"><h1 data-i18n="bar.title">Simulador de barrera</h1><span class="ayuda" data-i18n="bar.p">Hace lo mismo que la ESP32 de la fase 3: lee la matrícula y pide permiso a la base de datos</span></div>
+<div class="cabecera"><h1 data-i18n="bar.h1">Simulador de barrera</h1><span class="ayuda" data-i18n="bar.p">Hace lo mismo que la ESP32 de la fase 3: lee la matrícula y pide permiso a la base de datos</span></div>
 <div class="bar-layout">
   <form id="f-bar" class="panel" novalidate>
-    <h2>Lector de matrícula</h2>
-    <div class="campo"><label for="b-parking">Parking</label><select id="b-parking" required></select></div>
-    <div class="campo"><label for="b-mat">Matrícula leída</label><input id="b-mat" required autocapitalize="characters" autocomplete="off" placeholder="1234ABC" maxlength="10" class="input-mat"></div>
-    <details class="campo"><summary>Clave del dispositivo</summary>
-      <label for="b-clave" class="sr-only">Clave del dispositivo</label><input id="b-clave" autocomplete="off" aria-describedby="a-clave"><p id="a-clave" class="ayuda">Por defecto demo-esp32-&lt;id del parking&gt;. Solo para la demo.</p></details>
+    <h2 data-i18n="bar.h2_lector">Lector de matrícula</h2>
+    <div class="campo"><label for="b-parking" data-i18n="bar.parking">Parking</label><select id="b-parking" required></select></div>
+    <div class="campo"><label for="b-mat" data-i18n="bar.matricula">Matrícula leída</label><input id="b-mat" required autocapitalize="characters" autocomplete="off" placeholder="1234ABC" maxlength="10" class="input-mat"></div>
+    <details class="campo"><summary data-i18n="bar.clave">Clave del dispositivo</summary>
+      <label for="b-clave" class="sr-only">Clave del dispositivo</label><input id="b-clave" autocomplete="off" aria-describedby="a-clave"><p id="a-clave" class="ayuda" data-i18n="bar.clave_ayuda">Por defecto demo-esp32-&lt;id del parking&gt;. Solo para la demo.</p></details>
     <div class="bar-botones">
       <button class="btn" type="submit" data-tipo="entrada" data-i18n="bar.entrada">Simular entrada</button>
       <button class="btn btn-sec" type="submit" data-tipo="salida" data-i18n="bar.salida">Simular salida</button>
@@ -85,13 +85,13 @@
     </svg>
     <div class="bar-paneles">
       <div class="captura">
-        <span class="etq">Captura de la cámara</span>
+        <span class="etq" data-i18n="bar.captura">Captura de la cámara</span>
         <div class="placa"><span class="placa-ue" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#ffcc00"><circle cx="10" cy="3" r="1"/><circle cx="13.5" cy="4" r="1"/><circle cx="16" cy="6.5" r="1"/><circle cx="17" cy="10" r="1"/><circle cx="16" cy="13.5" r="1"/><circle cx="13.5" cy="16" r="1"/><circle cx="10" cy="17" r="1"/><circle cx="6.5" cy="16" r="1"/><circle cx="4" cy="13.5" r="1"/><circle cx="3" cy="10" r="1"/><circle cx="4" cy="6.5" r="1"/><circle cx="6.5" cy="4" r="1"/></g></svg>E</span><span id="placa-txt">- - - -</span></div>
-        <span id="confianza" class="etq">Esperando vehículo</span>
+        <span id="confianza" class="etq" data-i18n="bar.esperando">Esperando vehículo</span>
       </div>
       <div class="cajero">
         <span class="etq">Display del cajero</span>
-        <div id="display" class="led led-completo" role="status" aria-live="polite">ESPERANDO VEHÍCULO</div>
+        <div id="display" class="led led-completo" role="status" aria-live="polite" data-i18n="bar.esperando_txt">ESPERANDO VEHÍCULO</div>
       </div>
     </div>
   </div>
