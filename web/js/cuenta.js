@@ -204,24 +204,35 @@ function verTicket(id) {
 }
 $('#tk-imprimir').addEventListener('click', () => window.print());
 
-// PDF: html2pdf se carga solo al pulsar (no pesa en la página)
-let html2pdfListo;
+// PDF: jsPDF se carga solo al pulsar; el ticket se dibuja como texto + barras (nítido y sin capturas)
+let jspdfListo;
 $('#tk-pdf').addEventListener('click', async () => {
   const btn = $('#tk-pdf'); btn.disabled = true;
   try {
-    html2pdfListo ??= new Promise((ok, ko) => {
+    jspdfListo ??= new Promise((ok, ko) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-      s.onload = ok; s.onerror = () => { html2pdfListo = null; ko(new Error('No se pudo cargar el generador de PDF')); };
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = ok; s.onerror = () => { jspdfListo = null; ko(new Error('No se pudo cargar el generador de PDF')); };
       document.head.append(s);
     });
-    await html2pdfListo;
-    const loc = $('#ticket-cuerpo .tk-loc')?.textContent.trim() || 'ticket';
-    await html2pdf().set({
-      margin: 10, filename: `ticket-${loc}.pdf`,
-      image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' }
-    }).from($('#ticket-cuerpo')).save();
+    await jspdfListo;
+    const c = $('#ticket-cuerpo'), loc = c.querySelector('.tk-loc').textContent.trim();
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a5' }); // A5: 148 x 210
+    doc.setFont('helvetica', 'bold').setFontSize(16).text('Parking Mèdol', 14, 18);
+    doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(90).text('Mèdol Sistemes · Tarragona', 14, 24);
+    doc.setDrawColor(180).setLineDashPattern([1, 1], 0).line(14, 28, 134, 28).setLineDashPattern([], 0);
+    doc.setTextColor(0).setFont('helvetica', 'bold').setFontSize(22).text(loc, 74, 40, { align: 'center' });
+    let y = 52; doc.setFontSize(11);
+    const dd = c.querySelectorAll('.tk-dl dd');
+    c.querySelectorAll('.tk-dl dt').forEach((dt, i) => {
+      doc.setFont('helvetica', 'normal').setTextColor(90).text(dt.textContent.trim(), 14, y);
+      doc.setFont('helvetica', dd[i].querySelector('strong') ? 'bold' : 'normal').setTextColor(0).text(dd[i].textContent.trim(), 134, y, { align: 'right' });
+      y += 7;
+    });
+    const svg = c.querySelector('svg.barras'), ancho = svg.viewBox.baseVal.width, k = 120 / ancho;
+    svg.querySelectorAll('g rect').forEach(r => doc.rect(14 + r.x.baseVal.value * k, y + 2, r.width.baseVal.value * k, 22, 'F'));
+    doc.setFontSize(8).setTextColor(90).text(doc.splitTextToSize(c.querySelector('.tk-pie').textContent.trim(), 120), 14, y + 32);
+    doc.save(`ticket-${loc}.pdf`);
   } catch (e) { alert(e.message); } finally { btn.disabled = false; }
 });
 
