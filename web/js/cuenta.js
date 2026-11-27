@@ -204,4 +204,25 @@ function verTicket(id) {
 }
 $('#tk-imprimir').addEventListener('click', () => window.print());
 
+// PDF: html2pdf se carga solo al pulsar (no pesa en la página)
+let html2pdfListo;
+$('#tk-pdf').addEventListener('click', async () => {
+  const btn = $('#tk-pdf'); btn.disabled = true;
+  try {
+    html2pdfListo ??= new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+      s.onload = ok; s.onerror = () => { html2pdfListo = null; ko(new Error('No se pudo cargar el generador de PDF')); };
+      document.head.append(s);
+    });
+    await html2pdfListo;
+    const loc = $('#ticket-cuerpo .tk-loc')?.textContent.trim() || 'ticket';
+    await html2pdf().set({
+      margin: 10, filename: `ticket-${loc}.pdf`,
+      image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' }
+    }).from($('#ticket-cuerpo')).save();
+  } catch (e) { alert(e.message); } finally { btn.disabled = false; }
+});
+
 cargarVehiculos(); cargarReservas(); previsualizar();
