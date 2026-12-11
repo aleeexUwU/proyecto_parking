@@ -1,0 +1,14 @@
+# Versión para Mosquitto nativo en Windows (mismo contenido que mosquitto.conf)
+# Copia como mosquitto.windows.conf y cambia C:/ruta/al/repo por la ruta real.
+persistence true
+persistence_location C:/ruta/al/repo/iot/mosquitto/data/
+log_dest stdout
+log_type all
+allow_anonymous false
+password_file C:/ruta/al/repo/iot/mosquitto/config/passwd
+acl_file C:/ruta/al/repo/iot/mosquitto/config/acl
+listener 8883
+cafile   C:/ruta/al/repo/iot/mosquitto/certs/ca.crt
+certfile C:/ruta/al/repo/iot/mosquitto/certs/server.crt
+keyfile  C:/ruta/al/repo/iot/mosquitto/certs/server.key
+tls_version tlsv1.2

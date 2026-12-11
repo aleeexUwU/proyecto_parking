@@ -1,0 +1,14 @@
+# ACL: cada usuario solo puede lo imprescindible.
+# La aplicación (cámara + lector) manda órdenes y lee el estado de todas las barreras.
+user app_parking
+topic write parking/+/barrera/+/cmd
+topic read  parking/+/barrera/+/estado
+
+# Barrera(s) del parking 1: solo leen sus órdenes y publican su estado.
+user barrera_p1
+topic read  parking/1/barrera/+/cmd
+topic write parking/1/barrera/+/estado
+
+# Usuario de solo lectura para monitorizar / la presentación (mosquitto_sub).
+user monitor
+topic read parking/#

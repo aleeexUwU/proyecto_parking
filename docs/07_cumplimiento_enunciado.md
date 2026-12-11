@@ -61,3 +61,13 @@ Leyenda: **Hecho** · **Parcial** · **Pendiente**.
 | Requisito | Estado |
 |---|---|
 | ESP32 + lector de matrícula llamando a `barrera_entrada` / `barrera_salida` | Pendiente. API lista; sketch en borrador en [05_api_esp32.md](05_api_esp32.md) |
+
+## Sprint 3 (IoT)
+
+| Requisito | Cómo se cumple | Estado |
+|---|---|---|
+| Firmware MicroPython + test LED | `iot/firmware/test_led.py`, guía en [08](08_iot_esp32_mqtt.md) | Código hecho, falta probar en placa |
+| Conectar barrera y abrir con orden | `iot/firmware/main.py` (servo SG90 + LEDs, MQTT) | Código hecho, falta probar en placa |
+| Leer matrícula y consultar la BD | `iot/app/app_barrera.py` (OpenCV + fast-alpr + RPC) | Código hecho, falta probar |
+| Servidor MQTT | Mosquitto en Docker (`iot/mosquitto`) | Configurado |
+| Usuario/contraseña, ACL, encriptación | `passwd`, `acl`, TLS 8883 con CA propia | Configurado |

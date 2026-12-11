@@ -1,2 +1,11 @@
 node_modules/
 .vercel/
+
+# IoT (fase 3): secretos y certificados
+iot/firmware/config.py
+iot/app/.env
+iot/mosquitto/certs/
+iot/mosquitto/config/passwd
+iot/mosquitto/data/
+iot/mosquitto/config/mosquitto.windows.conf
+__pycache__/

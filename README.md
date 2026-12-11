@@ -71,6 +71,7 @@ Guía completa (Vercel y usuario administrador incluidos): [docs/04_despliegue.m
 | [05 API ESP32](docs/05_api_esp32.md) | Borrador fase 3: secuencia, sketch Arduino, errores |
 | [06 Pruebas](docs/06_pruebas.md) | Tests SQL y plan de pruebas manual |
 | [07 Cumplimiento del enunciado](docs/07_cumplimiento_enunciado.md) | Requisito, cómo se cumple y estado |
+| [08 IoT: ESP32 + MQTT](docs/08_iot_esp32_mqtt.md) | Fase 3: firmware MicroPython, Mosquitto seguro, app con cámara |
 | [CONTRATO.md](CONTRATO.md) | Contrato de API entre backend y frontend |
 
 ## Estado
