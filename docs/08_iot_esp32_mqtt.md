@@ -95,8 +95,8 @@ cd iot/app
 python -m venv .venv && .venv\Scripts\activate     # Linux: source .venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env                               # y rellénalo
-python app_barrera.py --sentido entrada              # cámara
-python app_barrera.py --sentido salida --manual      # demo por teclado
+python app_barrera.py                               # cámara: eliges ENTRAR o SALIR para cada coche
+python app_barrera.py --manual                      # demo por teclado (e/s + matrícula)
 ```
 
 ## Demo para la presentación
@@ -119,3 +119,14 @@ python app_barrera.py --sentido salida --manual      # demo por teclado
 - Mosquitto en Windows: copia `config/mosquitto.windows.conf.example` como `mosquitto.windows.conf`, ajusta la ruta y arranca `mosquitto.exe -c config/mosquitto.windows.conf` (versión nativa, sin Docker).
 
 Prueba superada: entrada sin reserva (abre), segunda entrada (no abre, "ya está dentro"), salida con cobro de 0,04 € (abre), salida sin estancia (no abre). OCR de la placa `1234 BCD` leída correctamente con confianza 1,0.
+
+### Interfaz de la app
+
+Al abrirse muestra **ENTRAR** y **SALIR** (clic o teclas E / S). Tras elegir, lee la matrícula y, con el resultado, vuelve a la pantalla de elegir para el siguiente coche. **V** o el botón *VOLVER* regresa sin leer; **Q** cierra. Las reglas las aplica la base de datos y la app las explica al conductor:
+
+| Situación | Mensaje | Barrera |
+|---|---|---|
+| Entrar estando fuera | Entrada sin reserva / Reserva válida | Abre |
+| Entrar estando dentro | Ya estás dentro: no puedes entrar otra vez | No abre |
+| Salir estando dentro | Salida con cobro (importe) / sin cargo | Abre |
+| Salir sin haber entrado | No has entrado: no puedes salir | No abre |
