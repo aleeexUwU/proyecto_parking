@@ -27,8 +27,8 @@ async function ocupacion() {
   }).join('');
 }
 
-async function buscar(e) {
-  e?.preventDefault();
+async function buscar(e, silencioso = false) {
+  e?.preventDefault?.();
   let q = sb.from('reserva').select('*').order('entrada_prevista', { ascending: false }).limit(100);
   const mat = $('#b-mat').value.toUpperCase().replace(/[\s-]/g, '');
   if (mat) q = q.ilike('matricula', `%${mat}%`);
@@ -37,7 +37,7 @@ async function buscar(e) {
     const d = new Date($('#b-fecha').value + 'T00:00');
     q = q.gte('entrada_prevista', d.toISOString()).lt('entrada_prevista', new Date(d.getTime() + 864e5).toISOString());
   }
-  $('#t-bus').innerHTML = skelFilas(8, 4);
+  if (!silencioso) $('#t-bus').innerHTML = skelFilas(8, 4);
   const { data, error } = await q;
   if (error) return op(error);
   $('#t-bus').innerHTML = data.map(r => `<tr><td>${esc(r.localizador)}</td><td>${esc(r.matricula)}</td><td>${esc(nombre(r.id_parking))}</td><td>${esc(r.origen)}</td>
@@ -58,8 +58,8 @@ $('#t-bus').addEventListener('change', async e => {
   op(error, t('js.estado_cambiado', { loc: s.dataset.loc, estado: estado(s.value) })); buscar(); ocupacion();
 });
 
-async function accesos() {
-  $('#t-acc').innerHTML = skelFilas(6, 4);
+async function accesos(silencioso = false) {
+  if (!silencioso) $('#t-acc').innerHTML = skelFilas(6, 4);
   const { data, error } = await sb.from('acceso').select('*').order('fecha', { ascending: false }).limit(25);
   if (error) return $('#t-acc').innerHTML = `<tr><td colspan="6">${esc(errorHumano(error))}</td></tr>`;
   $('#t-acc').innerHTML = data.map(a => `<tr><td>${fecha(a.fecha ?? a.fecha_hora)}</td><td>${esc(nombre(a.id_parking))}</td><td>${esc(a.matricula_leida)}</td><td>${esc(a.tipo)}</td>
@@ -144,3 +144,24 @@ $('#f-tar').addEventListener('submit', async e => {
 $('#f-bus').addEventListener('submit', buscar);
 await cargarParkings();
 ocupacion(); buscar(); accesos(); cargarPlazas();
+
+// ---------- Tiempo real: lo que hace la barrera aparece solo ----------
+// 1) Supabase Realtime (si las tablas están en la publicación supabase_realtime, ver schema.sql).
+// 2) Refresco cada 3 s como respaldo: funciona aunque Realtime no esté activado.
+let refrescando = false;
+async function refrescar() {
+  if (refrescando || document.hidden) return;
+  refrescando = true;
+  try {
+    const editando = $('#t-bus').contains(document.activeElement);   // no pisar un cambio de estado a medias
+    await Promise.all([ocupacion(), accesos(true), editando ? null : buscar(null, true)]);
+    $('#en-directo').dataset.hora = new Date().toLocaleTimeString();
+  } finally { refrescando = false; }
+}
+setInterval(refrescar, 3000);
+document.addEventListener('visibilitychange', refrescar);
+let espera;
+sb.channel('panel-admin')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'acceso' }, () => { clearTimeout(espera); espera = setTimeout(refrescar, 300); })
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'reserva' }, () => { clearTimeout(espera); espera = setTimeout(refrescar, 300); })
+  .subscribe();

@@ -136,3 +136,10 @@ Para cada coche: 1) elige el **parking** (Rambla Nova, Estació o Serrallo, con 
 - La app guarda una clave de barrera por parking: `CLAVES_DISPOSITIVO=1:…,2:…,3:…` en `.env`.
 - La orden va a `parking/<id>/barrera/<sentido>/cmd`. En la maqueta, la ESP32 usa `ID_PARKING = "todos"` y se suscribe a `parking/+/barrera/+/cmd`.
 - Para eso tiene su propio usuario MQTT, **`barrera_maqueta`**, con la misma ACL que una barrera real (solo leer órdenes y publicar estados) pero para cualquier parking. En una instalación real cada barrera usaría su usuario de parking (`barrera_p1`, …).
+
+### Panel de administración en tiempo real
+
+`admin.html` se actualiza solo (indicador **● En directo**): ocupación, últimos accesos y reservas.
+
+- Refresco automático cada 3 s mientras la pestaña está visible; no repinta la tabla de reservas si estás cambiando un estado.
+- Además se suscribe a **Supabase Realtime** (`acceso` y `reserva`). Para activarlo, ejecuta en el SQL Editor el bloque final de `supabase/schema.sql` (añade las dos tablas a la publicación `supabase_realtime`). Realtime respeta RLS: solo los administradores reciben los cambios.

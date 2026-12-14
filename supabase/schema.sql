@@ -582,3 +582,17 @@ on conflict (id_parking, nombre) do nothing;
 --   select id, 'Admin', 'superadmin' from auth.users where email = 'tu@email.com'
 --   on conflict (id) do nothing;
 -- ---------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------
+-- Realtime (Sprint 3): el panel de admin se actualiza al momento con las lecturas
+-- de la barrera. Realtime respeta RLS: solo los administradores reciben los cambios.
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'acceso') then
+      alter publication supabase_realtime add table acceso;
+    end if;
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'reserva') then
+      alter publication supabase_realtime add table reserva;
+    end if;
+  end if;
+end $$;
