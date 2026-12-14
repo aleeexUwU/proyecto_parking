@@ -7,10 +7,13 @@ from umqtt.simple import MQTTClient
 import config
 
 # SENTIDO = "ambas": una sola placa atiende entrada y salida (maqueta con una barrera)
+# ID_PARKING = "todos": la maqueta hace de barrera de cualquier parking
 SUB = "+" if config.SENTIDO == "ambas" else config.SENTIDO
-T_CMD    = "parking/%d/barrera/%s/cmd" % (config.ID_PARKING, SUB)
-T_ESTADO = "parking/%d/barrera/%s/estado" % (config.ID_PARKING, "entrada" if SUB == "+" else SUB)
-CLIENT_ID = "esp32-p%d-%s" % (config.ID_PARKING, config.SENTIDO)
+PK  = "+" if config.ID_PARKING == "todos" else str(config.ID_PARKING)
+PK_DEF = "1" if PK == "+" else PK          # parking para el Last Will y el estado inicial
+T_CMD    = "parking/%s/barrera/%s/cmd" % (PK, SUB)
+T_ESTADO = "parking/%s/barrera/%s/estado" % (PK_DEF, "entrada" if SUB == "+" else SUB)
+CLIENT_ID = "esp32-p%s-%s" % (config.ID_PARKING, config.SENTIDO)
 
 led_v = Pin(config.PIN_LED_V, Pin.OUT)
 led_r = Pin(config.PIN_LED_R, Pin.OUT)
@@ -26,12 +29,13 @@ def barrera(abierta):
     led_v.value(1 if abierta else 0)
     led_r.value(0 if abierta else 1)
 
-def publicar(cliente, estado, extra=None, sentido=None):
+def publicar(cliente, estado, extra=None, sentido=None, parking=None):
     sentido = sentido or (config.SENTIDO if SUB != "+" else "entrada")
-    msg = {"estado": estado, "parking": config.ID_PARKING, "sentido": sentido}
+    parking = parking or PK_DEF
+    msg = {"estado": estado, "parking": int(parking), "sentido": sentido}
     if extra: msg.update(extra)
     try:
-        cliente.publish("parking/%d/barrera/%s/estado" % (config.ID_PARKING, sentido),
+        cliente.publish("parking/%s/barrera/%s/estado" % (parking, sentido),
                         json.dumps(msg), retain=True, qos=1)
     except Exception as e:
         print("No se pudo publicar estado:", e)
@@ -47,7 +51,8 @@ def al_recibir(topic, msg):
         print("Mensaje no válido:", msg); return
     print("Orden:", datos)
     if datos.get("accion") == "abrir":
-        datos["_sentido"] = topic.decode().split("/")[3]
+        partes = topic.decode().split("/")
+        datos["_parking"], datos["_sentido"] = partes[1], partes[3]
         pendiente = datos
 
 def contexto_tls():
@@ -62,7 +67,7 @@ def conectar_mqtt():
                    user=config.MQTT_USER, password=config.MQTT_PASS,
                    keepalive=30, ssl=contexto_tls())
     # Last Will: si la ESP32 se cae, el broker publica "offline"
-    c.set_last_will(T_ESTADO, json.dumps({"estado": "offline", "parking": config.ID_PARKING,
+    c.set_last_will(T_ESTADO, json.dumps({"estado": "offline", "parking": int(PK_DEF),
                                           "sentido": config.SENTIDO}), retain=True, qos=1)
     c.set_callback(al_recibir)
     c.connect()
@@ -74,14 +79,14 @@ def conectar_mqtt():
 def abrir_y_cerrar(orden):
     print("ABRIENDO barrera:", orden.get("matricula"), orden.get("motivo"))
     barrera(True)
-    sentido = orden.get("_sentido")
-    publicar(cliente, "abierta", {"matricula": orden.get("matricula"), "motivo": orden.get("motivo")}, sentido)
+    sentido, parking = orden.get("_sentido"), orden.get("_parking")
+    publicar(cliente, "abierta", {"matricula": orden.get("matricula"), "motivo": orden.get("motivo")}, sentido, parking)
     t = time.time()
     while time.time() - t < config.SEGUNDOS_ABIERTA:
         cliente.check_msg()        # mantiene viva la conexión mientras está abierta
         time.sleep(0.1)
     barrera(False)
-    publicar(cliente, "cerrada", None, sentido)
+    publicar(cliente, "cerrada", None, sentido, parking)
     print("Barrera cerrada")
 
 def principal():

@@ -9,7 +9,7 @@ MQTT_USER = "barrera_p1"
 MQTT_PASS = "<password mqtt de la barrera>"
 CA_FILE   = "ca.der"         # CA del broker en formato DER (lo genera iot/mosquitto/generar_certs.sh)
 
-ID_PARKING = 1
+ID_PARKING = 1              # número de parking, o "todos" para la maqueta (usuario barrera_maqueta)
 SENTIDO    = "ambas"       # "entrada", "salida" o "ambas" (una placa para las dos)
 
 PIN_SERVO  = 13              # señal del servo SG90 (cable naranja)

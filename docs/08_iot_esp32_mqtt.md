@@ -122,11 +122,17 @@ Prueba superada: entrada sin reserva (abre), segunda entrada (no abre, "ya está
 
 ### Interfaz de la app
 
-Al abrirse muestra **ENTRAR** y **SALIR** (clic o teclas E / S). Tras elegir, lee la matrícula y, con el resultado, vuelve a la pantalla de elegir para el siguiente coche. **V** o el botón *VOLVER* regresa sin leer; **Q** cierra. Las reglas las aplica la base de datos y la app las explica al conductor:
+Para cada coche: 1) elige el **parking** (Rambla Nova, Estació o Serrallo, con sus plazas libres al momento; clic o teclas 1-3), 2) **ENTRAR** o **SALIR** (clic o E / S), 3) enseña la matrícula. Con el resultado vuelve a la elección de parking. Los textos se dibujan con Pillow y Segoe UI para que salgan acentos, ñ y €. **V** o el botón *VOLVER* regresa sin leer; **Q** cierra. Las reglas las aplica la base de datos y la app las explica al conductor:
 
 | Situación | Mensaje | Barrera |
 |---|---|---|
 | Entrar estando fuera | Entrada sin reserva / Reserva válida | Abre |
 | Entrar estando dentro | Ya estás dentro: no puedes entrar otra vez | No abre |
 | Salir estando dentro | Salida con cobro (importe) / sin cargo | Abre |
-| Salir sin haber entrado | No has entrado: no puedes salir | No abre |
+| Salir sin haber entrado (en ese parking) | No has entrado en este parking: no puedes salir | No abre |
+
+### Varios parkings con una sola placa
+
+- La app guarda una clave de barrera por parking: `CLAVES_DISPOSITIVO=1:…,2:…,3:…` en `.env`.
+- La orden va a `parking/<id>/barrera/<sentido>/cmd`. En la maqueta, la ESP32 usa `ID_PARKING = "todos"` y se suscribe a `parking/+/barrera/+/cmd`.
+- Para eso tiene su propio usuario MQTT, **`barrera_maqueta`**, con la misma ACL que una barrera real (solo leer órdenes y publicar estados) pero para cualquier parking. En una instalación real cada barrera usaría su usuario de parking (`barrera_p1`, …).

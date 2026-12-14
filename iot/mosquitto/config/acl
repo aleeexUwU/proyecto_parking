@@ -12,3 +12,9 @@ topic write parking/1/barrera/+/estado
 # Usuario de solo lectura para monitorizar / la presentación (mosquitto_sub).
 user monitor
 topic read parking/#
+
+# Maqueta de la presentación: una sola ESP32 hace de barrera de todos los parkings.
+# Igual que barrera_p1 (solo lee órdenes y publica estados), pero de cualquier parking.
+user barrera_maqueta
+topic read  parking/+/barrera/+/cmd
+topic write parking/+/barrera/+/estado

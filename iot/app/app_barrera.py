@@ -4,7 +4,7 @@ Cámara -> lectura de matrícula (fast-alpr) -> RPC de Supabase (barrera_entrada
 -> si la BD dice abrir, orden MQTT (TLS) a la ESP32 de esa barrera.
 
 Uso:
-  python app_barrera.py            # interfaz con cámara: para cada coche eliges ENTRAR o SALIR
+  python app_barrera.py            # interfaz con cámara: para cada coche eliges parking y ENTRAR o SALIR
   python app_barrera.py --manual   # sin cámara: eliges e/s y escribes la matrícula
 """
 import argparse, json, os, re, sys, time
@@ -15,8 +15,11 @@ from dotenv import load_dotenv
 load_dotenv()
 SUPABASE = os.environ["SUPABASE_URL"].rstrip("/")
 ANON = os.environ["SUPABASE_ANON_KEY"]
-CLAVE = os.environ["CLAVE_DISPOSITIVO"]
 ID_PARKING = int(os.getenv("ID_PARKING", "1"))
+# Clave de barrera de cada parking: CLAVES_DISPOSITIVO=1:clave1,2:clave2,3:clave3
+CLAVES = {int(k): v for k, v in (x.split(":", 1) for x in os.getenv("CLAVES_DISPOSITIVO", "").split(",") if ":" in x)}
+if os.getenv("CLAVE_DISPOSITIVO"):
+    CLAVES.setdefault(ID_PARKING, os.environ["CLAVE_DISPOSITIVO"])
 LECTURAS_IGUALES = int(os.getenv("LECTURAS_IGUALES", "3"))
 # Matrícula española actual (1234ABC, sin vocales) y antiguas provinciales (T1234AB)
 RE_MATRICULA = re.compile(r"^(\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}|[A-Z]{1,2}\d{4}[A-Z]{1,2})$")
@@ -29,13 +32,13 @@ def conectar_mqtt():
     c.tls_set(ca_certs=os.environ["MQTT_CA"])  # valida el certificado del broker
     c.on_message = lambda _c, _u, m: print(f"  [estado] {m.topic}: {m.payload.decode()}")
     c.connect(os.environ["MQTT_HOST"], int(os.getenv("MQTT_PORT", "8883")), keepalive=30)
-    c.subscribe(f"parking/{ID_PARKING}/barrera/+/estado", qos=1)
+    c.subscribe("parking/+/barrera/+/estado", qos=1)
     c.loop_start()
     return c
 
 
-def ordenar_abrir(cliente, sentido, matricula, motivo):
-    topic = f"parking/{ID_PARKING}/barrera/{sentido}/cmd"
+def ordenar_abrir(cliente, parking, sentido, matricula, motivo):
+    topic = f"parking/{parking}/barrera/{sentido}/cmd"
     orden = {"accion": "abrir", "matricula": matricula, "motivo": motivo, "ts": int(time.time())}
     info = cliente.publish(topic, json.dumps(orden), qos=1)
     info.wait_for_publish(5)
@@ -43,11 +46,18 @@ def ordenar_abrir(cliente, sentido, matricula, motivo):
 
 
 # ---------- Supabase ----------
-def consultar_bd(sentido, matricula):
+def cargar_parkings():
+    r = requests.get(f"{SUPABASE}/rest/v1/v_parkings?select=id_parking,nombre,plazas_libres_ahora,plazas_total&order=id_parking",
+                     headers={"apikey": ANON, "Authorization": f"Bearer {ANON}"}, timeout=8)
+    r.raise_for_status()
+    return [p for p in r.json() if p["id_parking"] in CLAVES]
+
+
+def consultar_bd(parking, sentido, matricula):
     r = requests.post(
         f"{SUPABASE}/rest/v1/rpc/barrera_{sentido}",
         headers={"apikey": ANON, "Authorization": f"Bearer {ANON}", "Content-Type": "application/json"},
-        json={"p_parking": ID_PARKING, "p_matricula": matricula, "p_clave": CLAVE},
+        json={"p_parking": parking, "p_matricula": matricula, "p_clave": CLAVES[parking]},
         timeout=8,
     )
     if r.status_code == 200:
@@ -56,16 +66,16 @@ def consultar_bd(sentido, matricula):
     return {"abrir": False, "motivo": f"Error {r.status_code}: {msg}"}
 
 
-def procesar(cliente, sentido, matricula):
-    print(f"\n[{time.strftime('%H:%M:%S')}] {sentido.upper()} matrícula {matricula}")
+def procesar(cliente, parking, sentido, matricula):
+    print(f"\n[{time.strftime('%H:%M:%S')}] PARKING {parking} · {sentido.upper()} matrícula {matricula}")
     try:
-        res = consultar_bd(sentido, matricula)
+        res = consultar_bd(parking, sentido, matricula)
     except requests.RequestException as e:
         res = {"abrir": False, "motivo": f"Sin conexión con la BD ({e.__class__.__name__})"}
     extra = f" · {res['importe']:.2f} €" if res.get("importe") else ""
     print(f"  BD: abrir={res.get('abrir')} · {res.get('motivo')} · {res.get('localizador') or ''}{extra}")
     if res.get("abrir"):  # fallo seguro: solo se abre con respuesta explícita de la BD
-        ordenar_abrir(cliente, sentido, matricula, res.get("motivo"))
+        ordenar_abrir(cliente, parking, sentido, matricula, res.get("motivo"))
     else:
         print("  Barrera CERRADA")
     return res
@@ -75,48 +85,110 @@ def procesar(cliente, sentido, matricula):
 def explicar(sentido, res):
     motivo = res.get("motivo") or ""
     if "ya está dentro" in motivo:
-        return "Ya estas dentro: no puedes entrar otra vez"
+        return "Ya estás dentro: no puedes entrar otra vez"
     if "ninguna estancia" in motivo:
-        return "No has entrado: no puedes salir"
-    importe = f" - {res['importe']:.2f} EUR" if res.get("importe") else ""
+        return "No has entrado en este parking: no puedes salir"
+    importe = f" · {res['importe']:.2f} €" if res.get("importe") else ""
     return motivo + importe
 
 
-# ---------- Bucles ----------
+# ---------- Modo teclado (sin cámara) ----------
 def modo_manual(cliente, sentido=None):
-    print("Para cada coche elige [e]ntrar o [s]alir y escribe la matrícula (vacío para terminar).")
+    parkings = cargar_parkings()
+    print("Para cada coche: parking, entrar o salir y matrícula (vacío para terminar).")
     while True:
+        for p in parkings:
+            print(f"  {p['id_parking']}) {p['nombre']} · {p['plazas_libres_ahora']} libres")
+        num = input("Parking: ").strip()
+        if not num: break
+        if not num.isdigit() or int(num) not in CLAVES:
+            print("Parking no válido"); continue
         op = sentido or input("¿Entrar o salir? (e/s): ").strip().lower()[:1]
-        if op not in ("e", "s", "entrada", "salida"):
-            if op == "": break
+        if op not in ("e", "s"):
             print("Escribe e o s"); continue
-        s = "entrada" if op in ("e", "entrada") else "salida"
+        s = "entrada" if op == "e" else "salida"
         m = input(f"Matrícula para {s.upper()}: ").strip().upper().replace(" ", "").replace("-", "")
         if not m: break
-        res = procesar(cliente, s, m)
+        res = procesar(cliente, int(num), s, m)
         print("  ->", ("ABIERTA: " if res.get("abrir") else "DENEGADO: ") + explicar(s, res))
 
 
-VERDE, AZUL, ROJO, BLANCO, NEGRO = (60, 170, 40), (200, 120, 20), (40, 40, 210), (255, 255, 255), (30, 30, 30)
+# ---------- Interfaz gráfica sobre la imagen de la cámara ----------
+VERDE, AZUL, ROJO, BLANCO, OSCURO, GRIS = (40, 170, 60), (30, 120, 200), (210, 50, 50), (255, 255, 255), (35, 40, 48), (90, 95, 105)
+FUENTES = {"normal": ["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"], "negrita": ["segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"]}
 
 
-def boton(cv2, img, rect, texto, color, escala=1.6):
-    x1, y1, x2, y2 = rect
-    cv2.rectangle(img, (x1, y1), (x2, y2), color, -1)
-    cv2.rectangle(img, (x1, y1), (x2, y2), BLANCO, 3)
-    (tw, th), _ = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, escala, 4)
-    cv2.putText(img, texto, (x1 + (x2 - x1 - tw) // 2, y1 + (y2 - y1 + th) // 2),
-                cv2.FONT_HERSHEY_SIMPLEX, escala, BLANCO, 4)
+class Lienzo:
+    """Dibuja con Pillow (fuentes TrueType: acentos, ñ y €) sobre un fotograma de OpenCV."""
+    _cache = {}
+
+    def __init__(self, frame_bgr, oscurecer=1.0):
+        from PIL import Image, ImageDraw
+        rgb = frame_bgr[:, :, ::-1]
+        if oscurecer < 1.0:
+            rgb = (rgb * oscurecer).astype(rgb.dtype)
+        self.img = Image.fromarray(rgb.copy())
+        self.d = ImageDraw.Draw(self.img)
+        self.w, self.h = self.img.size
+
+    def fuente(self, tam, negrita=False):
+        from PIL import ImageFont
+        clave = (tam, negrita)
+        if clave not in self._cache:
+            for nombre in FUENTES["negrita" if negrita else "normal"]:
+                for ruta in (nombre, os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts", nombre)):
+                    try:
+                        self._cache[clave] = ImageFont.truetype(ruta, tam); break
+                    except OSError:
+                        pass
+                if clave in self._cache: break
+            else:
+                self._cache[clave] = ImageFont.load_default()
+        return self._cache[clave]
+
+    def texto(self, xy, txt, tam=28, color=BLANCO, negrita=False, centro=False):
+        f = self.fuente(tam, negrita)
+        x, y = xy
+        if centro:
+            x0, y0, x1, y1 = self.d.textbbox((0, 0), txt, font=f)
+            x, y = x - (x1 - x0) // 2 - x0, y - (y1 - y0) // 2 - y0
+        self.d.text((x, y), txt, font=f, fill=color)
+
+    def caja(self, rect, color, borde=None):
+        self.d.rounded_rectangle(rect, radius=18, fill=color, outline=borde, width=4 if borde else 0)
+
+    def boton(self, rect, titulo, subtitulo=None, color=AZUL, tam=54):
+        self.caja(rect, color, BLANCO)
+        cx, cy = (rect[0] + rect[2]) // 2, (rect[1] + rect[3]) // 2
+        if subtitulo:
+            self.texto((cx, cy - 18), titulo, tam, negrita=True, centro=True)
+            self.texto((cx, cy + 36), subtitulo, 24, centro=True)
+        else:
+            self.texto((cx, cy), titulo, tam, negrita=True, centro=True)
+        return rect
+
+    def franja(self, aviso):
+        if aviso and time.time() < aviso[3]:
+            self.d.rectangle((0, self.h - 120, self.w, self.h), fill=aviso[2])
+            self.texto((24, self.h - 108), aviso[0], 40, negrita=True)
+            self.texto((24, self.h - 50), aviso[1], 28)
+
+    def bgr(self):
+        import numpy as np
+        return np.asarray(self.img)[:, :, ::-1].copy()
 
 
 def dentro(rect, punto):
-    return punto and rect[0] <= punto[0] <= rect[2] and rect[1] <= punto[1] <= rect[3]
+    return bool(punto) and rect[0] <= punto[0] <= rect[2] and rect[1] <= punto[1] <= rect[3]
 
 
 def modo_camara(cliente, sentido_inicial=None):
     import cv2
     from fast_alpr import ALPR
 
+    parkings = cargar_parkings()
+    if not parkings:
+        sys.exit("No hay parkings con clave de barrera en CLAVES_DISPOSITIVO (.env)")
     print("Cargando el reconocedor de matrículas...")
     alpr = ALPR(detector_model="yolo-v9-t-384-license-plate-end2end", ocr_model="cct-xs-v1-global-model")
     fuente = os.getenv("CAMARA", "0")
@@ -130,88 +202,111 @@ def modo_camara(cliente, sentido_inicial=None):
     for _ in range(30):   # los primeros fotogramas salen oscuros mientras ajusta la exposición
         cap.read()
 
-    VENTANA = f"Barrera - parking {ID_PARKING}"
+    VENTANA = "Barrera - Parking Tarragona"
     cv2.namedWindow(VENTANA)
     clic = {"p": None}
     cv2.setMouseCallback(VENTANA, lambda ev, x, y, *_: clic.update(p=(x, y)) if ev == cv2.EVENT_LBUTTONDOWN else None)
 
-    sentido = sentido_inicial   # None = pantalla de elegir
-    candidata, veces = None, 0
-    aviso = None                # (texto1, texto2, color, hasta)
-    print("Interfaz abierta: elige ENTRAR o SALIR (también teclas E / S; V para volver; Q para cerrar).")
+    pantalla = "parking"          # parking -> sentido -> lectura -> parking ...
+    parking = None                # dict del parking elegido
+    sentido = sentido_inicial
+    candidata, veces, aviso = None, 0, None
+    ultimo_refresco = time.time()
+    print("Interfaz abierta: elige parking, luego ENTRAR o SALIR. Q cierra.")
     while True:
         ok, frame = cap.read()
         if not ok:
             time.sleep(0.1); continue
-        h, w = frame.shape[:2]
         punto, clic["p"] = clic["p"], None
         tecla = cv2.waitKey(1) & 0xFF
+        if tecla in (ord("q"), ord("Q")):
+            break
 
-        if sentido is None:
-            # ---- Pantalla de selección: imagen de la cámara oscurecida + dos botones grandes ----
-            img = (frame * 0.35).astype(frame.dtype)
-            cv2.putText(img, "PARKING TARRAGONA", (w // 2 - 260, 110), cv2.FONT_HERSHEY_SIMPLEX, 1.6, BLANCO, 4)
-            cv2.putText(img, "Que quieres hacer?", (w // 2 - 200, 180), cv2.FONT_HERSHEY_SIMPLEX, 1.3, BLANCO, 3)
-            b_ent = (w // 2 - 480, 260, w // 2 - 40, 480)
-            b_sal = (w // 2 + 40, 260, w // 2 + 480, 480)
-            boton(cv2, img, b_ent, "ENTRAR", VERDE, 2.2)
-            boton(cv2, img, b_sal, "SALIR", AZUL, 2.2)
-            cv2.putText(img, "Haz clic o pulsa E / S   -   Q para cerrar", (w // 2 - 330, 560),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, BLANCO, 2)
-            if aviso and time.time() < aviso[3]:   # resultado del coche anterior
-                cv2.rectangle(img, (0, h - 110), (w, h), aviso[2], -1)
-                cv2.putText(img, aviso[0], (20, h - 60), cv2.FONT_HERSHEY_SIMPLEX, 1.3, BLANCO, 3)
-                cv2.putText(img, aviso[1], (20, h - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.9, BLANCO, 2)
-            if dentro(b_ent, punto) or tecla in (ord("e"), ord("E")):
-                sentido = "entrada"; candidata, veces = None, 0
-            elif dentro(b_sal, punto) or tecla in (ord("s"), ord("S")):
-                sentido = "salida"; candidata, veces = None, 0
-            elif tecla in (ord("q"), ord("Q")):
-                break
-            cv2.imshow(VENTANA, img)
+        if pantalla == "parking":
+            if time.time() - ultimo_refresco > 10:      # plazas libres al día
+                try: parkings = cargar_parkings()
+                except requests.RequestException: pass
+                ultimo_refresco = time.time()
+            L = Lienzo(frame, 0.3)
+            L.texto((L.w // 2, 90), "Parking Tarragona", 56, negrita=True, centro=True)
+            L.texto((L.w // 2, 160), "¿A qué parking vas?", 36, centro=True)
+            n = len(parkings); ancho = min(380, (L.w - 80 - (n - 1) * 30) // n)
+            x = (L.w - (n * ancho + (n - 1) * 30)) // 2
+            botones = []
+            for i, p in enumerate(parkings):
+                libres = p["plazas_libres_ahora"]
+                rect = (x, 240, x + ancho, 470)
+                L.boton(rect, p["nombre"].replace("Parking ", ""), f"{libres} de {p['plazas_total']} plazas libres",
+                        AZUL if libres else GRIS, 40)
+                L.texto((rect[0] + 18, rect[1] + 12), str(i + 1), 26, negrita=True)
+                botones.append((rect, p)); x += ancho + 30
+            L.texto((L.w // 2, 540), "Haz clic en un parking o pulsa 1, 2, 3…   ·   Q para cerrar", 24, centro=True)
+            L.franja(aviso)
+            cv2.imshow(VENTANA, L.bgr())
+            for i, (rect, p) in enumerate(botones):
+                if dentro(rect, punto) or tecla == ord(str(i + 1)):
+                    parking = p
+                    pantalla = "lectura" if sentido_inicial else "sentido"
+                    sentido = sentido_inicial; candidata, veces = None, 0
             continue
 
-        # ---- Modo lectura: busca la matrícula ----
-        leida = None
+        if pantalla == "sentido":
+            L = Lienzo(frame, 0.3)
+            L.texto((L.w // 2, 90), parking["nombre"], 52, negrita=True, centro=True)
+            L.texto((L.w // 2, 160), "¿Qué quieres hacer?", 36, centro=True)
+            b_ent = L.boton((L.w // 2 - 480, 240, L.w // 2 - 40, 460), "ENTRAR", color=VERDE, tam=64)
+            b_sal = L.boton((L.w // 2 + 40, 240, L.w // 2 + 480, 460), "SALIR", color=AZUL, tam=64)
+            b_vol = L.boton((L.w // 2 - 160, 500, L.w // 2 + 160, 570), "← Cambiar parking", color=OSCURO, tam=26)
+            L.texto((L.w // 2, 610), "Clic o teclas E / S   ·   V cambia de parking   ·   Q cierra", 22, centro=True)
+            L.franja(aviso)
+            cv2.imshow(VENTANA, L.bgr())
+            if dentro(b_ent, punto) or tecla in (ord("e"), ord("E")):
+                sentido, pantalla, candidata, veces = "entrada", "lectura", None, 0
+            elif dentro(b_sal, punto) or tecla in (ord("s"), ord("S")):
+                sentido, pantalla, candidata, veces = "salida", "lectura", None, 0
+            elif dentro(b_vol, punto) or tecla in (ord("v"), ord("V"), 27):
+                pantalla = "parking"
+            continue
+
+        # ---- pantalla de lectura: busca la matrícula ----
+        leida, caja_m = None, None
         for r in alpr.predict(frame):
             texto = re.sub(r"[^A-Z0-9]", "", (r.ocr.text or "").upper()) if r.ocr else ""
             if RE_MATRICULA.match(texto):
-                leida = texto
                 b = r.detection.bounding_box
-                cv2.rectangle(frame, (b.x1, b.y1), (b.x2, b.y2), (0, 255, 0), 3)
-                cv2.putText(frame, texto, (b.x1, b.y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 255, 0), 3)
+                leida, caja_m = texto, (b.x1, b.y1, b.x2, b.y2)
                 break
         veces = veces + 1 if leida and leida == candidata else (1 if leida else 0)
         candidata = leida
 
+        L = Lienzo(frame)
         color = VERDE if sentido == "entrada" else AZUL
-        cv2.rectangle(frame, (0, 0), (w, 70), color, -1)
-        cv2.putText(frame, ("ENTRADA" if sentido == "entrada" else "SALIDA") + ": ensena la matricula a la camara",
-                    (15, 47), cv2.FONT_HERSHEY_SIMPLEX, 1.1, BLANCO, 3)
-        b_volver = (w - 190, 85, w - 15, 145)
-        boton(cv2, frame, b_volver, "VOLVER", NEGRO, 0.9)
+        L.d.rectangle((0, 0, L.w, 76), fill=color)
+        L.texto((20, 14), f"{'ENTRADA' if sentido == 'entrada' else 'SALIDA'} · {parking['nombre']}", 34, negrita=True)
+        L.texto((L.w - 20 - 420, 22), "Enseña la matrícula a la cámara", 26)
+        b_vol = L.boton((L.w - 210, 92, L.w - 16, 150), "← Volver", color=OSCURO, tam=26)
+        if caja_m:
+            L.d.rectangle(caja_m, outline=(0, 255, 0), width=4)
+            L.texto((caja_m[0], max(80, caja_m[1] - 44)), candidata, 34, (0, 255, 0), negrita=True)
         if candidata:
-            cv2.putText(frame, f"Leyendo {candidata} ({veces}/{LECTURAS_IGUALES})", (15, h - 20),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
-        cv2.imshow(VENTANA, frame)
+            L.texto((20, L.h - 50), f"Leyendo {candidata}… ({veces}/{LECTURAS_IGUALES})", 28, (255, 230, 0))
+        cv2.imshow(VENTANA, L.bgr())
 
-        if dentro(b_volver, punto) or tecla in (ord("v"), ord("V"), 27):
-            sentido = None; continue
-        if tecla in (ord("q"), ord("Q")):
-            break
+        if dentro(b_vol, punto) or tecla in (ord("v"), ord("V"), 27):
+            pantalla = "sentido" if not sentido_inicial else "parking"; continue
         if candidata and veces >= LECTURAS_IGUALES:
-            res = procesar(cliente, sentido, candidata)
+            res = procesar(cliente, parking["id_parking"], sentido, candidata)
             abre = bool(res.get("abrir"))
-            aviso = (("ABRIENDO - " if abre else "DENEGADO - ") + candidata,
-                     explicar(sentido, res).encode("ascii", "replace").decode(),
-                     VERDE if abre else ROJO, time.time() + 6)
-            sentido, candidata, veces = None, None, 0   # siguiente coche: volver a elegir
+            aviso = (("ABRIENDO · " if abre else "DENEGADO · ") + candidata + " · " + parking["nombre"],
+                     explicar(sentido, res), VERDE if abre else ROJO, time.time() + 6)
+            pantalla, candidata, veces = "parking", None, 0   # siguiente coche: volver a elegir
+            ultimo_refresco = 0
     cap.release(); cv2.destroyAllWindows()
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sentido", choices=["entrada", "salida"], help="opcional: empezar ya en ese modo")
+    ap.add_argument("--sentido", choices=["entrada", "salida"], help="opcional: saltar la elección de entrar/salir")
     ap.add_argument("--manual", action="store_true", help="introducir matrículas por teclado")
     args = ap.parse_args()
     cli = conectar_mqtt()
