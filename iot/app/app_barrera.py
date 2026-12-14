@@ -95,6 +95,7 @@ def modo_camara(cliente, sentido):
         cap.read()
     candidata, veces = None, 0
     recientes = {}  # matrícula -> último procesado (evita repetir la misma en 15 s)
+    aviso = None    # (texto1, texto2, color, hasta) que se muestra en la ventana
     print("Cámara activa. Pulsa q para salir.")
     while True:
         ok, frame = cap.read()
@@ -113,7 +114,18 @@ def modo_camara(cliente, sentido):
         candidata = leida
         if candidata and veces >= LECTURAS_IGUALES and time.time() - recientes.get(candidata, 0) > 15:
             recientes[candidata] = time.time()
-            procesar(cliente, sentido, candidata)
+            res = procesar(cliente, sentido, candidata)
+            ok = bool(res.get("abrir"))
+            importe = f" - {res['importe']:.2f} EUR" if res.get("importe") else ""
+            aviso = (("ABRIENDO " if ok else "DENEGADO ") + candidata,
+                     (res.get("motivo") or "") + importe,
+                     (0, 160, 0) if ok else (0, 0, 200), time.time() + 5)
+        if aviso and time.time() < aviso[3]:
+            h, w = frame.shape[:2]
+            cv2.rectangle(frame, (0, h - 130), (w, h), aviso[2], -1)
+            cv2.putText(frame, aviso[0], (20, h - 75), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (255, 255, 255), 4)
+            txt = aviso[1].encode("ascii", "replace").decode()  # OpenCV no pinta tildes
+            cv2.putText(frame, txt, (20, h - 25), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
         cv2.putText(frame, f"{sentido.upper()} - pulsa q para salir", (10, 30),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
         cv2.imshow(f"Barrera {sentido} - parking {ID_PARKING}", frame)
