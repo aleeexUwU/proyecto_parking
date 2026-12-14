@@ -1,0 +1,5 @@
+opencv-python>=4.9
+fast-alpr[onnx]>=0.3
+paho-mqtt>=2.0
+requests>=2.31
+python-dotenv>=1.0

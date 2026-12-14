@@ -185,3 +185,8 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 .lista-pago li:not(.vacio) { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .5rem .75rem; background: var(--suelo); border: 1px solid var(--linea); border-radius: var(--r); }
 input[readonly] { opacity: .7; }
 .sel-estado { min-height: 36px; padding: .3rem .4rem; width: auto; }
+
+/* Indicador de actualización automática del panel de administración */
+.en-directo { margin-left: .6rem; font: 600 .8rem var(--fx); color: #8ff0b4; vertical-align: middle; animation: latido 2s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .en-directo { animation: none; } }
